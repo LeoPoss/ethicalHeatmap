@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ContentPromotion_132" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="content_promotion_process_132" isExecutable="true">
+    <bpmn:documentation>Standard Operating Procedure (SOP) for new blog post promotion. Goal: Maximize organic referral traffic within the first 48 hours of publication.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="New Content Published">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_PrepareSummary" name="Prepare content snippets">
+      <bpmn:documentation>1. Create a "Hook" (under 280 chars) for X/Twitter.
+2. Write a detailed 2-paragraph summary for LinkedIn/Facebook.
+3. Extract 3 key "Takeaway" bullet points for newsletter inclusion.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split" name="Activate Promotion Channels">
+      <bpmn:incoming>Flow_To_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_PostForums</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ReverseEngineer</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PostForums" name="Distribute to Communities">
+      <bpmn:documentation>Identify top 3 relevant subreddits and IndieHackers groups. 
+Rule: Do not just paste the link. Post the "Takeaway" bullet points and offer the link in the comments to avoid auto-moderation flags.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_PostForums</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_PostForums</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReverseEngineer" name="Analyze Competitor Backlinks">
+      <bpmn:documentation>Use Ahrefs or SEMRush to analyze the top 3 ranking articles for the target keyword. 
+Action: Identify who linked to them and add those domains to the "Outreach Spreadsheet" for email contact.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReverseEngineer</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ReverseEngineer</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join">
+      <bpmn:incoming>Flow_From_PostForums</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ReverseEngineer</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndEvent_1" name="Promotion Cycle Complete">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_PrepareSummary" />
+    <bpmn:sequenceFlow id="Flow_To_Split" sourceRef="Task_PrepareSummary" targetRef="Gateway_Split" />
+    <bpmn:sequenceFlow id="Flow_To_PostForums" sourceRef="Gateway_Split" targetRef="Task_PostForums" />
+    <bpmn:sequenceFlow id="Flow_To_ReverseEngineer" sourceRef="Gateway_Split" targetRef="Task_ReverseEngineer" />
+    <bpmn:sequenceFlow id="Flow_From_PostForums" sourceRef="Task_PostForums" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_From_ReverseEngineer" sourceRef="Task_ReverseEngineer" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_Join" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_content_promotion_process_132">
+    <bpmndi:BPMNPlane id="BPMNPlane_content_promotion_process_132" bpmnElement="content_promotion_process_132">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="48" y="95" width="55" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareSummary_di" bpmnElement="Task_PrepareSummary">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_di" bpmnElement="Gateway_Split">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="339" y="23" width="73" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PostForums_di" bpmnElement="Task_PostForums">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="807" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="785" y="95" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReverseEngineer_di" bpmnElement="Task_ReverseEngineer">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split_di" bpmnElement="Flow_To_Split">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_PostForums_di" bpmnElement="Flow_To_PostForums">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReverseEngineer_di" bpmnElement="Flow_To_ReverseEngineer">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_PostForums_di" bpmnElement="Flow_From_PostForums">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="807" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ReverseEngineer_di" bpmnElement="Flow_From_ReverseEngineer">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

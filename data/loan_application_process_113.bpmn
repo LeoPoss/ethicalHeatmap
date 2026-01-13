@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_LoanApp_113" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="loan_application_process_113" isExecutable="true">
+    <bpmn:documentation>Consumer Loan Origination Workflow. 
+Objective: Process secured personal loan applications within 3 business days.
+Compliance: Truth in Lending Act (TILA) and KYC regulations.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Application Portal Opened">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ProvideStatement" name="Upload Financial Statements">
+      <bpmn:documentation>Borrower Action:
+1. Upload last 2 years of Tax Returns (PDF).
+2. Upload last 3 months of Bank Statements.
+3. Provide Payoff Letter for any existing liens.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_OrSplit1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_OrSplit1" name="Ingest Application">
+      <bpmn:incoming>Flow_To_OrSplit1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_CompleteApp</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ReceiveApp</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_CompleteApp" name="Complete Form 1003">
+      <bpmn:documentation>Borrower completes the Uniform Residential Loan Application.
+Critical Data: SSN, Employment History (2 years), and Asset Declaration.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CompleteApp</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_CompleteApp</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveApp" name="Index in LOS (Loan Origination System)">
+      <bpmn:documentation>System Action:
+1. Generate unique Loan ID.
+2. OCR scan of uploaded documents.
+3. Create digital case folder.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReceiveApp</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ReceiveApp</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_OrJoin1">
+      <bpmn:incoming>Flow_From_CompleteApp</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ReceiveApp</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_CheckCompleteness</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_CheckCompleteness" name="Validate Application Completeness">
+      <bpmn:incoming>Flow_To_CheckCompleteness</bpmn:incoming>
+      <bpmn:outgoing>Flow_IsComplete</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IsNotComplete</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_SendBack" name="Request Missing Information">
+      <bpmn:documentation>Trigger 'NIGO' (Not In Good Order) email notification.
+List specific missing fields or unreadable attachments.
+Set Status: 'Pending Borrower Action'.</bpmn:documentation>
+      <bpmn:incoming>Flow_IsNotComplete</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_SendBack</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_CompletenessJoin">
+      <bpmn:incoming>Flow_IsComplete</bpmn:incoming>
+      <bpmn:incoming>Flow_From_SendBack</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_OrSplit2</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:inclusiveGateway id="Gateway_OrSplit2" name="Execute Underwriting Checks">
+      <bpmn:incoming>Flow_To_OrSplit2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_BeginUnderwriting</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_CheckScore</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_BeginUnderwriting" name="Calculate DTI &amp; Risk">
+      <bpmn:documentation>Manual Review:
+1. Verify employment via phone/email.
+2. Calculate Debt-to-Income (DTI) ratio. (Must be &lt; 43%).
+3. Assess Collateral Valuation (LTV).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_BeginUnderwriting</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_BeginUnderwriting</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckScore" name="Pull Tri-Merge Credit Report">
+      <bpmn:documentation>System Action:
+Pull reports from Experian, TransUnion, and Equifax.
+Use middle score for decisioning.
+Minimum FICO: 680.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckScore</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_CheckScore</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_OrJoin2">
+      <bpmn:incoming>Flow_From_BeginUnderwriting</bpmn:incoming>
+      <bpmn:incoming>Flow_From_CheckScore</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Approve</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Approve" name="Issue Final Approval">
+      <bpmn:documentation>1. Generate Commitment Letter.
+2. Lock Interest Rate.
+3. Supervisor digital signature required for amounts &gt; $50k.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Approve</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ReceiveFund</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveFund" name="Disburse Funds">
+      <bpmn:documentation>Initiate ACH or FedWire transfer to borrower's verified account.
+Send Closing Disclosure (CD) 3 days prior.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReceiveFund</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="Loan Funded">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_ProvideStatement" />
+    <bpmn:sequenceFlow id="Flow_To_OrSplit1" sourceRef="Task_ProvideStatement" targetRef="Gateway_OrSplit1" />
+    <bpmn:sequenceFlow id="Flow_To_CompleteApp" sourceRef="Gateway_OrSplit1" targetRef="Task_CompleteApp" />
+    <bpmn:sequenceFlow id="Flow_To_ReceiveApp" sourceRef="Gateway_OrSplit1" targetRef="Task_ReceiveApp" />
+    <bpmn:sequenceFlow id="Flow_From_CompleteApp" sourceRef="Task_CompleteApp" targetRef="Gateway_OrJoin1" />
+    <bpmn:sequenceFlow id="Flow_From_ReceiveApp" sourceRef="Task_ReceiveApp" targetRef="Gateway_OrJoin1" />
+    <bpmn:sequenceFlow id="Flow_To_CheckCompleteness" sourceRef="Gateway_OrJoin1" targetRef="Gateway_CheckCompleteness" />
+    <bpmn:sequenceFlow id="Flow_IsComplete" name="Is complete" sourceRef="Gateway_CheckCompleteness" targetRef="Gateway_CompletenessJoin">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${complete==true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_IsNotComplete" name="Is not complete" sourceRef="Gateway_CheckCompleteness" targetRef="Task_SendBack">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${complete==false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_From_SendBack" sourceRef="Task_SendBack" targetRef="Gateway_CompletenessJoin" />
+    <bpmn:sequenceFlow id="Flow_To_OrSplit2" sourceRef="Gateway_CompletenessJoin" targetRef="Gateway_OrSplit2" />
+    <bpmn:sequenceFlow id="Flow_To_BeginUnderwriting" sourceRef="Gateway_OrSplit2" targetRef="Task_BeginUnderwriting" />
+    <bpmn:sequenceFlow id="Flow_To_CheckScore" sourceRef="Gateway_OrSplit2" targetRef="Task_CheckScore" />
+    <bpmn:sequenceFlow id="Flow_From_BeginUnderwriting" sourceRef="Task_BeginUnderwriting" targetRef="Gateway_OrJoin2" />
+    <bpmn:sequenceFlow id="Flow_From_CheckScore" sourceRef="Task_CheckScore" targetRef="Gateway_OrJoin2" />
+    <bpmn:sequenceFlow id="Flow_To_Approve" sourceRef="Gateway_OrJoin2" targetRef="Task_Approve" />
+    <bpmn:sequenceFlow id="Flow_To_ReceiveFund" sourceRef="Task_Approve" targetRef="Task_ReceiveFund" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Task_ReceiveFund" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_loan_application_process_113">
+    <bpmndi:BPMNPlane id="BPMNPlane_loan_application_process_113" bpmnElement="loan_application_process_113">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="30" y="95" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProvideStatement_di" bpmnElement="Task_ProvideStatement">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrSplit1_di" bpmnElement="Gateway_OrSplit1">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="341" y="23" width="71" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CompleteApp_di" bpmnElement="Task_CompleteApp">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrJoin1_di" bpmnElement="Gateway_OrJoin1">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CheckCompleteness_di" bpmnElement="Gateway_CheckCompleteness" isMarkerVisible="true">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="788" y="23" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendBack_di" bpmnElement="Task_SendBack">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CompletenessJoin_di" bpmnElement="Gateway_CompletenessJoin" isMarkerVisible="true">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrSplit2_di" bpmnElement="Gateway_OrSplit2">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="23" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BeginUnderwriting_di" bpmnElement="Task_BeginUnderwriting">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrJoin2_di" bpmnElement="Gateway_OrJoin2">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Approve_di" bpmnElement="Task_Approve">
+        <dc:Bounds x="1675" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveFund_di" bpmnElement="Task_ReceiveFund">
+        <dc:Bounds x="1825" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="2007" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1992" y="95" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveApp_di" bpmnElement="Task_ReceiveApp">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckScore_di" bpmnElement="Task_CheckScore">
+        <dc:Bounds x="1375" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_OrSplit1_di" bpmnElement="Flow_To_OrSplit1">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CompleteApp_di" bpmnElement="Flow_To_CompleteApp">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReceiveApp_di" bpmnElement="Flow_To_ReceiveApp">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_CompleteApp_di" bpmnElement="Flow_From_CompleteApp">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckCompleteness_di" bpmnElement="Flow_To_CheckCompleteness">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsComplete_di" bpmnElement="Flow_IsComplete">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="140" />
+        <di:waypoint x="1125" y="140" />
+        <di:waypoint x="1125" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsNotComplete_di" bpmnElement="Flow_IsNotComplete">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_SendBack_di" bpmnElement="Flow_From_SendBack">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_OrSplit2_di" bpmnElement="Flow_To_OrSplit2">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_BeginUnderwriting_di" bpmnElement="Flow_To_BeginUnderwriting">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckScore_di" bpmnElement="Flow_To_CheckScore">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1375" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_BeginUnderwriting_di" bpmnElement="Flow_From_BeginUnderwriting">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Approve_di" bpmnElement="Flow_To_Approve">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1675" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReceiveFund_di" bpmnElement="Flow_To_ReceiveFund">
+        <di:waypoint x="1775" y="70" />
+        <di:waypoint x="1825" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1925" y="70" />
+        <di:waypoint x="2007" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ReceiveApp_di" bpmnElement="Flow_From_ReceiveApp">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_CheckScore_di" bpmnElement="Flow_From_CheckScore">
+        <di:waypoint x="1475" y="210" />
+        <di:waypoint x="1575" y="210" />
+        <di:waypoint x="1575" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

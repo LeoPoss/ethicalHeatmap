@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="account_payable_process_45" isExecutable="true">
+    <bpmn:documentation>Account Payable process aimed at ensuring all vendor invoices are validated against receiving reports and purchase orders to prevent fraud and avoid late payment penalties.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SendToReceiving" name="Send to the receiving department">
+      <bpmn:documentation>Forward the incoming shipment manifest to the receiving dock for physical verification.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CreateReceivingReport" name="Create a receiving report">
+      <bpmn:documentation>Document the condition and quantity of goods received. 
+Action: complete form #RR-2024 and attach photos of any damaged items.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split" name="Verify Receiving Documents">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_GatherInvoice</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ConfirmDocs</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ReportErrors</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_ReceiveInvoice" name="Receive invoice from supplier">
+      <bpmn:documentation>Ingestion Process:
+1. Scan physical invoice into OCR system.
+2. Validate mandatory fields (Invoice Date, Invoice #, Supplier Tax ID).
+3. Route to relevant Cost Center Owner.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_GatherInvoice</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_GatherInvoice</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ConfirmDocuments" name="Confirm all documents have been amended">
+      <bpmn:documentation>Verify that any partial shipments or returns are correctly reflected in the updated paperwork.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ConfirmDocs</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_DoubleCheck</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReportErrors" name="Report errors to relevant team member">
+      <bpmn:documentation>Log any discrepancies in quantity or price in the ERP system and notify the procurement officer.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReportErrors</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_GatherReport</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckPO" name="Check if there is a purchase order">
+      <bpmn:documentation>PO Matching:
+- Search for PO reference on invoice face.
+- Status Check: Is the PO 'Open' and 'Approved'?
+- If No PO: Route to "Non-PO Invoice" workflow.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_DoubleCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_DoubleCheck</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckGoods" name="Check if goods/services were received">
+      <bpmn:documentation>Proof of Delivery (POD):
+- Check warehouse logs for GRN.
+- Service Invoices: Require email confirmation of "Job Done" from requestor.
+- If missing, place invoice on "Hold".</bpmn:documentation>
+      <bpmn:incoming>Flow_To_GatherReport</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_GatherReport</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join" name="Consolidate Verification">
+      <bpmn:incoming>Flow_From_GatherInvoice</bpmn:incoming>
+      <bpmn:incoming>Flow_From_DoubleCheck</bpmn:incoming>
+      <bpmn:incoming>Flow_From_GatherReport</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_CheckDates</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_CheckDetails" name="Check details against purchase order">
+      <bpmn:documentation>3-Way Match Protocol:
+1. Compare Invoice Unit Price vs PO Unit Price.
+2. Compare Invoice Quantity vs Goods Receipt Note (GRN) Quantity.
+3. Tolerance: Auto-approve if variance &lt; $10.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckDates</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_SendToReceiving" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SendToReceiving" targetRef="Task_CreateReceivingReport" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CreateReceivingReport" targetRef="Gateway_Split" />
+    <bpmn:sequenceFlow id="Flow_To_GatherInvoice" sourceRef="Gateway_Split" targetRef="Task_GatherVendorInvoice" />
+    <bpmn:sequenceFlow id="Flow_To_ConfirmDocs" sourceRef="Gateway_Split" targetRef="Task_ConfirmDocuments" />
+    <bpmn:sequenceFlow id="Flow_To_ReportErrors" sourceRef="Gateway_Split" targetRef="Task_ReportErrors" />
+    <bpmn:sequenceFlow id="Flow_To_DoubleCheck" sourceRef="Task_ConfirmDocuments" targetRef="Task_DoubleCheck" />
+    <bpmn:sequenceFlow id="Flow_To_GatherReport" sourceRef="Task_ReportErrors" targetRef="Task_GatherReceivingReport" />
+    <bpmn:sequenceFlow id="Flow_From_GatherInvoice" sourceRef="Task_GatherVendorInvoice" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_From_DoubleCheck" sourceRef="Task_DoubleCheck" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_From_GatherReport" sourceRef="Task_GatherReceivingReport" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_To_CheckDates" sourceRef="Gateway_Join" targetRef="Task_CheckDates" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Task_CheckDates" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_account_payable_process_45">
+    <bpmndi:BPMNPlane id="BPMNPlane_account_payable_process_45" bpmnElement="account_payable_process_45">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendToReceiving_di" bpmnElement="Task_SendToReceiving">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateReceivingReport_di" bpmnElement="Task_CreateReceivingReport">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_di" bpmnElement="Gateway_Split">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GatherVendorInvoice_di" bpmnElement="Task_GatherVendorInvoice">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckDates_di" bpmnElement="Task_CheckDates">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1257" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfirmDocuments_di" bpmnElement="Task_ConfirmDocuments">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DoubleCheck_di" bpmnElement="Task_DoubleCheck">
+        <dc:Bounds x="775" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReportErrors_di" bpmnElement="Task_ReportErrors">
+        <dc:Bounds x="625" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GatherReceivingReport_di" bpmnElement="Task_GatherReceivingReport">
+        <dc:Bounds x="775" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_GatherInvoice_di" bpmnElement="Flow_To_GatherInvoice">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ConfirmDocs_di" bpmnElement="Flow_To_ConfirmDocs">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReportErrors_di" bpmnElement="Flow_To_ReportErrors">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="350" />
+        <di:waypoint x="625" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_GatherInvoice_di" bpmnElement="Flow_From_GatherInvoice">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckDates_di" bpmnElement="Flow_To_CheckDates">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1257" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_DoubleCheck_di" bpmnElement="Flow_To_DoubleCheck">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="775" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_DoubleCheck_di" bpmnElement="Flow_From_DoubleCheck">
+        <di:waypoint x="875" y="210" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_GatherReport_di" bpmnElement="Flow_To_GatherReport">
+        <di:waypoint x="725" y="350" />
+        <di:waypoint x="775" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_GatherReport_di" bpmnElement="Flow_From_GatherReport">
+        <di:waypoint x="875" y="350" />
+        <di:waypoint x="975" y="350" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

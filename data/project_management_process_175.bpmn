@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ProjectMgmt_175" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="project_management_process_175" isExecutable="true">
+    <bpmn:documentation>Standard Project Management Lifecycle. Goal: Deliver projects within scope, time, and budget constraints (The Iron Triangle).</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Introduction" name="Make an introduction">
+      <bpmn:documentation>Initiation:
+1. Identify the Project Sponsor.
+2. Map out key Stakeholders (Power/Interest Grid).
+3. Schedule initial discovery chats.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordIdea" name="Record the basic idea">
+      <bpmn:documentation>Project Charter:
+- Define the "Why" (Business Case).
+- Define the "What" (High-level Scope).
+- Define "Success Criteria" (SMART goals).</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Split1" name="Initiate Planning Phases">
+      <bpmn:incoming>Flow_To_Split1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ProjectPlan</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_SetBudget</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_StateResources</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_ProjectPlan" name="Draw up a project plan">
+      <bpmn:documentation>Planning Phase:
+1. Decompose project scope into a Work Breakdown Structure (WBS).
+2. Level 1: Key Phases.
+3. Level 2: Deliverables.
+4. Level 3: Work Packages (8-80 hour rule).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ProjectPlan</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Timeline</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Timeline" name="Lay out a timeline">
+      <bpmn:documentation>Scheduling:
+- Create Gantt Chart.
+- Identify Task Dependencies (FS, SS, FF, SF).
+- Calculate Project Critical Path (Longest path duration).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Timeline</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Timeline</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SetBudget" name="Set a budget">
+      <bpmn:documentation>Cost Estimation:
+- Labor (Hours x Rate).
+- Materials/Software Licenses.
+- Contingency Reserve (+10% for known unknowns).
+- Management Reserve (+5% for unknown unknowns).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SetBudget</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_SetBudget</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_StateResources" name="State the available resources">
+      <bpmn:documentation>Resource Loading:
+- Check team availability vs capacity.
+- Secure specific commitment (% allocation) from functional managers.
+- Identify need for external contractors.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_StateResources</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_StateResources</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join1">
+      <bpmn:incoming>Flow_From_Timeline</bpmn:incoming>
+      <bpmn:incoming>Flow_From_SetBudget</bpmn:incoming>
+      <bpmn:incoming>Flow_From_StateResources</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Kickoff</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Kickoff" name="Have a kickoff meeting">
+      <bpmn:documentation>Alignment:
+1. Review Project Charter &amp; Plan.
+2. Define Roles &amp; Responsibilities (RACI Matrix).
+3. Agree on Communication Protocols.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Kickoff</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Communication</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Communication" name="Keep communication">
+      <bpmn:documentation>Monitoring &amp; Controlling:
+- Send Weekly Status Reports.
+- Format: "Highlights, Lowlights, Blockers, Next Steps".
+- Status Indicator: Red/Amber/Green (RAG Status).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Communication</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Split2" name="Initiate Project Closure">
+      <bpmn:incoming>Flow_To_Split2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Evaluate</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Terminate</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Evaluate" name="Evaluate project outcomes">
+      <bpmn:documentation>Closing Phase:
+- Conduct "Post-Mortem" / Retrospective meeting.
+- Document "Lessons Learned" for future projects.
+- Archive project artifacts.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Evaluate</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Evaluate</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Terminate" name="Terminate contractors">
+      <bpmn:documentation>Procurement Closure:
+- Verify all deliverables accepted.
+- Process final invoices.
+- Revoke system access and return physical badges.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Terminate</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Terminate</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join2">
+      <bpmn:incoming>Flow_From_Evaluate</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Terminate</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Introduction" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Introduction" targetRef="Task_RecordIdea" />
+    <bpmn:sequenceFlow id="Flow_To_Split1" sourceRef="Task_RecordIdea" targetRef="Gateway_Split1" />
+    <bpmn:sequenceFlow id="Flow_To_ProjectPlan" sourceRef="Gateway_Split1" targetRef="Task_ProjectPlan" />
+    <bpmn:sequenceFlow id="Flow_To_SetBudget" sourceRef="Gateway_Split1" targetRef="Task_SetBudget" />
+    <bpmn:sequenceFlow id="Flow_To_StateResources" sourceRef="Gateway_Split1" targetRef="Task_StateResources" />
+    <bpmn:sequenceFlow id="Flow_To_Timeline" sourceRef="Task_ProjectPlan" targetRef="Task_Timeline" />
+    <bpmn:sequenceFlow id="Flow_From_Timeline" sourceRef="Task_Timeline" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_From_SetBudget" sourceRef="Task_SetBudget" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_From_StateResources" sourceRef="Task_StateResources" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_To_Kickoff" sourceRef="Gateway_Join1" targetRef="Task_Kickoff" />
+    <bpmn:sequenceFlow id="Flow_To_Communication" sourceRef="Task_Kickoff" targetRef="Task_Communication" />
+    <bpmn:sequenceFlow id="Flow_To_Split2" sourceRef="Task_Communication" targetRef="Gateway_Split2" />
+    <bpmn:sequenceFlow id="Flow_To_Evaluate" sourceRef="Gateway_Split2" targetRef="Task_Evaluate" />
+    <bpmn:sequenceFlow id="Flow_To_Terminate" sourceRef="Gateway_Split2" targetRef="Task_Terminate" />
+    <bpmn:sequenceFlow id="Flow_From_Evaluate" sourceRef="Task_Evaluate" targetRef="Gateway_Join2" />
+    <bpmn:sequenceFlow id="Flow_From_Terminate" sourceRef="Task_Terminate" targetRef="Gateway_Join2" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_Join2" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_project_management_process_175">
+    <bpmndi:BPMNPlane id="BPMNPlane_project_management_process_175" bpmnElement="project_management_process_175">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Introduction_di" bpmnElement="Task_Introduction">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordIdea_di" bpmnElement="Task_RecordIdea">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split1_di" bpmnElement="Gateway_Split1">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProjectPlan_di" bpmnElement="Task_ProjectPlan">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Timeline_di" bpmnElement="Task_Timeline">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join1_di" bpmnElement="Gateway_Join1">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Kickoff_di" bpmnElement="Task_Kickoff">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Communication_di" bpmnElement="Task_Communication">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split2_di" bpmnElement="Gateway_Split2">
+        <dc:Bounds x="1400" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Evaluate_di" bpmnElement="Task_Evaluate">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join2_di" bpmnElement="Gateway_Join2">
+        <dc:Bounds x="1700" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1857" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SetBudget_di" bpmnElement="Task_SetBudget">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Terminate_di" bpmnElement="Task_Terminate">
+        <dc:Bounds x="1525" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_StateResources_di" bpmnElement="Task_StateResources">
+        <dc:Bounds x="625" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split1_di" bpmnElement="Flow_To_Split1">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ProjectPlan_di" bpmnElement="Flow_To_ProjectPlan">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SetBudget_di" bpmnElement="Flow_To_SetBudget">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_StateResources_di" bpmnElement="Flow_To_StateResources">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="350" />
+        <di:waypoint x="625" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Timeline_di" bpmnElement="Flow_To_Timeline">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Timeline_di" bpmnElement="Flow_From_Timeline">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Kickoff_di" bpmnElement="Flow_To_Kickoff">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Communication_di" bpmnElement="Flow_To_Communication">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split2_di" bpmnElement="Flow_To_Split2">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1400" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Evaluate_di" bpmnElement="Flow_To_Evaluate">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Terminate_di" bpmnElement="Flow_To_Terminate">
+        <di:waypoint x="1425" y="95" />
+        <di:waypoint x="1425" y="210" />
+        <di:waypoint x="1525" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Evaluate_di" bpmnElement="Flow_From_Evaluate">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1700" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1750" y="70" />
+        <di:waypoint x="1857" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_SetBudget_di" bpmnElement="Flow_From_SetBudget">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Terminate_di" bpmnElement="Flow_From_Terminate">
+        <di:waypoint x="1625" y="210" />
+        <di:waypoint x="1725" y="210" />
+        <di:waypoint x="1725" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_StateResources_di" bpmnElement="Flow_From_StateResources">
+        <di:waypoint x="725" y="350" />
+        <di:waypoint x="975" y="350" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

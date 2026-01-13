@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Onboarding_116" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="employee_onboarding_process_116" isExecutable="true">
+    <bpmn:documentation>Employee Onboarding Workflow. Covers the lifecycle from "Offer Signed" to "End of First Month". Objective: Reduce time-to-productivity and increase new hire retention.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Offer Accepted">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Introduction" name="Send Welcome Email">
+      <bpmn:documentation>Send 'T-Minus 1 Week' email.
+Content: Start time, dress code, parking info, and a warm welcome from the team.
+Action: CC the immediate team so they can reply with welcome gifs.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Split1" name="Pre-Boarding Phase">
+      <bpmn:incoming>Flow_To_Split1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_DiscussRole</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_GetApproval</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_DiscussRole" name="Define 30-60-90 Day Plan">
+      <bpmn:documentation>Manager Action: Draft the 30-60-90 day goals.
+1. Day 30: Learning &amp; Observation.
+2. Day 60: Contributing to small tasks.
+3. Day 90: Owning a core responsibility.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_DiscussRole</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_DiscussRole</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_GetApproval" name="Provision IT &amp; Access">
+      <bpmn:documentation>IT Action:
+1. Create email and Slack accounts.
+2. Order laptop and peripherals.
+3. Grant access to Jira/Confluence/GitHub.
+Hardware must arrive before Day 1.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_GetApproval</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_GetApproval</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join1">
+      <bpmn:incoming>Flow_From_DiscussRole</bpmn:incoming>
+      <bpmn:incoming>Flow_From_GetApproval</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Welcome</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Welcome" name="Day 1: Welcome Ceremony">
+      <bpmn:documentation>09:00 AM: Office Tour.
+12:00 PM: Team Lunch (Budget: $25/head).
+Action: Hand over "Swag Bag" (Hoodie, Notebook, Security Key).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Welcome</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Split2" name="First Week Priority">
+      <bpmn:incoming>Flow_To_Split2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Paperwork</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_AssignProject</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Paperwork" name="Complete Compliance Docs">
+      <bpmn:documentation>HR Action:
+1. I-9 Verification.
+2. Direct Deposit setup.
+3. Benefits enrollment overview.
+4. Sign NDA and Employee Handbook acknowledgement.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Paperwork</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Paperwork</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AssignProject" name="Assign &#39;Quick Win&#39; Project">
+      <bpmn:documentation>Assign a low-stakes, high-confidence task.
+Criteria: Must be completable within 3 days.
+Goal: Employee pushes code/documents to production by Friday of Week 1.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_AssignProject</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_AssignProject</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join2">
+      <bpmn:incoming>Flow_From_Paperwork</bpmn:incoming>
+      <bpmn:incoming>Flow_From_AssignProject</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split3</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:inclusiveGateway id="Gateway_Split3" name="Ramp-Up Phase">
+      <bpmn:incoming>Flow_To_Split3</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ReadingMaterial</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_CheckIn</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_ReadingMaterial" name="Curate Knowledge Base">
+      <bpmn:documentation>Provide links to:
+1. Company Wiki/Intranet.
+2. Past "All-Hands" recording.
+3. Department strategic roadmap.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReadingMaterial</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ReadingMaterial</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckIn" name="Schedule Recurring 1:1s">
+      <bpmn:documentation>Manager Action:
+1. Set up weekly 30-min sync.
+2. Schedule "End of Month 1" review.
+Focus: Blockers and emotional well-being, not just status updates.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckIn</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_CheckIn</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join3">
+      <bpmn:incoming>Flow_From_ReadingMaterial</bpmn:incoming>
+      <bpmn:incoming>Flow_From_CheckIn</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="Onboarding Complete">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Introduction" />
+    <bpmn:sequenceFlow id="Flow_To_Split1" sourceRef="Task_Introduction" targetRef="Gateway_Split1" />
+    <bpmn:sequenceFlow id="Flow_To_DiscussRole" sourceRef="Gateway_Split1" targetRef="Task_DiscussRole" />
+    <bpmn:sequenceFlow id="Flow_To_GetApproval" sourceRef="Gateway_Split1" targetRef="Task_GetApproval" />
+    <bpmn:sequenceFlow id="Flow_From_DiscussRole" sourceRef="Task_DiscussRole" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_From_GetApproval" sourceRef="Task_GetApproval" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_To_Welcome" sourceRef="Gateway_Join1" targetRef="Task_Welcome" />
+    <bpmn:sequenceFlow id="Flow_To_Split2" sourceRef="Task_Welcome" targetRef="Gateway_Split2" />
+    <bpmn:sequenceFlow id="Flow_To_Paperwork" sourceRef="Gateway_Split2" targetRef="Task_Paperwork" />
+    <bpmn:sequenceFlow id="Flow_To_AssignProject" sourceRef="Gateway_Split2" targetRef="Task_AssignProject" />
+    <bpmn:sequenceFlow id="Flow_From_Paperwork" sourceRef="Task_Paperwork" targetRef="Gateway_Join2" />
+    <bpmn:sequenceFlow id="Flow_From_AssignProject" sourceRef="Task_AssignProject" targetRef="Gateway_Join2" />
+    <bpmn:sequenceFlow id="Flow_To_Split3" sourceRef="Gateway_Join2" targetRef="Gateway_Split3" />
+    <bpmn:sequenceFlow id="Flow_To_ReadingMaterial" sourceRef="Gateway_Split3" targetRef="Task_ReadingMaterial" />
+    <bpmn:sequenceFlow id="Flow_To_CheckIn" sourceRef="Gateway_Split3" targetRef="Task_CheckIn" />
+    <bpmn:sequenceFlow id="Flow_From_ReadingMaterial" sourceRef="Task_ReadingMaterial" targetRef="Gateway_Join3" />
+    <bpmn:sequenceFlow id="Flow_From_CheckIn" sourceRef="Task_CheckIn" targetRef="Gateway_Join3" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_Join3" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Onboarding">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="employee_onboarding_process_116">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="150" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="131" y="285" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Introduction_di" bpmnElement="Task_Introduction">
+        <dc:Bounds x="230" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split1_di" bpmnElement="Gateway_Split1">
+        <dc:Bounds x="370" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="362" y="292" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DiscussRole_di" bpmnElement="Task_DiscussRole">
+        <dc:Bounds x="460" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GetApproval_di" bpmnElement="Task_GetApproval">
+        <dc:Bounds x="460" y="320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join1_di" bpmnElement="Gateway_Join1">
+        <dc:Bounds x="600" y="235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Welcome_di" bpmnElement="Task_Welcome">
+        <dc:Bounds x="680" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split2_di" bpmnElement="Gateway_Split2">
+        <dc:Bounds x="820" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="804" y="292" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Paperwork_di" bpmnElement="Task_Paperwork">
+        <dc:Bounds x="910" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignProject_di" bpmnElement="Task_AssignProject">
+        <dc:Bounds x="910" y="320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join2_di" bpmnElement="Gateway_Join2">
+        <dc:Bounds x="1050" y="235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split3_di" bpmnElement="Gateway_Split3">
+        <dc:Bounds x="1130" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1113" y="292" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReadingMaterial_di" bpmnElement="Task_ReadingMaterial">
+        <dc:Bounds x="1220" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckIn_di" bpmnElement="Task_CheckIn">
+        <dc:Bounds x="1220" y="320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join3_di" bpmnElement="Gateway_Join3">
+        <dc:Bounds x="1360" y="235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1450" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1439" y="285" width="59" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="186" y="260" />
+        <di:waypoint x="230" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split1_di" bpmnElement="Flow_To_Split1">
+        <di:waypoint x="330" y="260" />
+        <di:waypoint x="370" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_DiscussRole_di" bpmnElement="Flow_To_DiscussRole">
+        <di:waypoint x="395" y="235" />
+        <di:waypoint x="395" y="180" />
+        <di:waypoint x="460" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_GetApproval_di" bpmnElement="Flow_To_GetApproval">
+        <di:waypoint x="395" y="285" />
+        <di:waypoint x="395" y="360" />
+        <di:waypoint x="460" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_DiscussRole_di" bpmnElement="Flow_From_DiscussRole">
+        <di:waypoint x="560" y="180" />
+        <di:waypoint x="625" y="180" />
+        <di:waypoint x="625" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_GetApproval_di" bpmnElement="Flow_From_GetApproval">
+        <di:waypoint x="560" y="360" />
+        <di:waypoint x="625" y="360" />
+        <di:waypoint x="625" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Welcome_di" bpmnElement="Flow_To_Welcome">
+        <di:waypoint x="650" y="260" />
+        <di:waypoint x="680" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split2_di" bpmnElement="Flow_To_Split2">
+        <di:waypoint x="780" y="260" />
+        <di:waypoint x="820" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Paperwork_di" bpmnElement="Flow_To_Paperwork">
+        <di:waypoint x="845" y="235" />
+        <di:waypoint x="845" y="180" />
+        <di:waypoint x="910" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_AssignProject_di" bpmnElement="Flow_To_AssignProject">
+        <di:waypoint x="845" y="285" />
+        <di:waypoint x="845" y="360" />
+        <di:waypoint x="910" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Paperwork_di" bpmnElement="Flow_From_Paperwork">
+        <di:waypoint x="1010" y="180" />
+        <di:waypoint x="1075" y="180" />
+        <di:waypoint x="1075" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_AssignProject_di" bpmnElement="Flow_From_AssignProject">
+        <di:waypoint x="1010" y="360" />
+        <di:waypoint x="1075" y="360" />
+        <di:waypoint x="1075" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split3_di" bpmnElement="Flow_To_Split3">
+        <di:waypoint x="1100" y="260" />
+        <di:waypoint x="1130" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReadingMaterial_di" bpmnElement="Flow_To_ReadingMaterial">
+        <di:waypoint x="1155" y="235" />
+        <di:waypoint x="1155" y="180" />
+        <di:waypoint x="1220" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckIn_di" bpmnElement="Flow_To_CheckIn">
+        <di:waypoint x="1155" y="285" />
+        <di:waypoint x="1155" y="360" />
+        <di:waypoint x="1220" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ReadingMaterial_di" bpmnElement="Flow_From_ReadingMaterial">
+        <di:waypoint x="1320" y="180" />
+        <di:waypoint x="1385" y="180" />
+        <di:waypoint x="1385" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_CheckIn_di" bpmnElement="Flow_From_CheckIn">
+        <di:waypoint x="1320" y="360" />
+        <di:waypoint x="1385" y="360" />
+        <di:waypoint x="1385" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1410" y="260" />
+        <di:waypoint x="1450" y="260" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

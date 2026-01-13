@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Churn_59" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="churn_rate_prevention_process_59" isExecutable="true">
+    <bpmn:documentation>Churn Prevention Workflow. Goal: Proactively identify at-risk customers and deploy retention strategies to reduce churn by 15% YoY.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RecordDetails" name="Record basic details">
+      <bpmn:documentation>Step 1: Access CRM (e.g., Salesforce).
+Step 2: Generate the 'At-Risk' report including:
+- Tenure (Months)
+- MRR (Monthly Recurring Revenue)
+- Last Support Ticket Sentiment Score.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AnalyzeProductUse" name="Analyze how they use your product">
+      <bpmn:documentation>Analysis Protocol:
+1. Examine 'Daily Active User' (DAU) logs for the past 90 days.
+2. Compare 'Feature Adoption Rate' against the segment benchmark.
+3. Flag account if 'Core Action' frequency dropped by &gt;30% MoM (Month-over-Month).</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split_Contact" name="Attempt Contact">
+      <bpmn:incoming>Flow_To_Split1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ConfirmCall</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_RecordResponse</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_ConfirmCall" name="Confirm call date and time">
+      <bpmn:documentation>Outreach Strategy:
+- Send automated meeting invite via Calendly integration.
+- Template: "Urgent: Strategy Session regarding your account".
+- Goal: Secure a slot within 3 business days.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ConfirmCall</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ConfirmCall</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordResponse" name="Record whether or not the customer responded">
+      <bpmn:documentation>CRM Update:
+- Log call outcome (Connected / Voicemail / No Show).
+- Rule: If "No Response" occurs 3 consecutive times, auto-flag for "Passive Churn" workflow.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_RecordResponse</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_RecordResponse</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join_Contact">
+      <bpmn:incoming>Flow_From_ConfirmCall</bpmn:incoming>
+      <bpmn:incoming>Flow_From_RecordResponse</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Summarize</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Summarize" name="Summarize why they want to leave">
+      <bpmn:documentation>Root Cause Analysis:
+Categorize primary reason:
+A. Price Sensitivity (Budget cuts).
+B. Feature Gap (Missing functionality).
+C. Service Failure (Poor support experience).
+D. Competitor Move (Better offer).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Summarize</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Split_Incentives" name="Offer Retention Options">
+      <bpmn:incoming>Flow_To_Split2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Offer</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Metrics</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Offer" name="Present them with a special offer">
+      <bpmn:documentation>Retention Offer (approvals pre-cleared):
+- Option 1: 20% discount for annual renewal.
+- Option 2: 3 months free trial on the 'Enterprise' tier upgrade.
+- Condition: Must sign 12-month commitment.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Offer</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_DescribeIdeas</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DescribeIdeas" name="Describe your ideas to increase value">
+      <bpmn:documentation>Value Pitch "Success Plan":
+1. Offer personalized training sessions for their team.
+2. Implement Quarterly Business Reviews (QBR) with Executive Sponsor.
+3. Provide early beta access to upcoming roadmap features.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_DescribeIdeas</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_DescribeIdeas</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Metrics" name="Inform them of key metrics demonstrating value">
+      <bpmn:documentation>ROI Presentation:
+- "You saved $X using our tool versus manual labor."
+- "Your team completed Y tasks, saving Z hours."
+- Visual validation: Show the 'Year-in-Review' dashboard.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Metrics</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Metrics</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join_Incentives">
+      <bpmn:incoming>Flow_From_DescribeIdeas</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Metrics</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split3</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_Split_Outcome" name="Record Engagement Result">
+      <bpmn:incoming>Flow_To_Split3</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Thank</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_RecordDecision</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Thank" name="Thank them for their time and feedback">
+      <bpmn:documentation>Relationship Management:
+- Send a personal "Thank You" email within 24 hours.
+- Tone: Professional, empathetic, and open-door.
+- Even if leaving, leave room for "boomerang" return in future.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Thank</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Thank</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordDecision" name="Record the customer’s decision">
+      <bpmn:documentation>Database Entry:
+- Status: "Saved" / "Churned" / "At Risk".
+- Date of Decision: YYYY-MM-DD.
+- Churn Reason Code (if applicable).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_RecordDecision</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_RecordDecision</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join_Outcome">
+      <bpmn:incoming>Flow_From_Thank</bpmn:incoming>
+      <bpmn:incoming>Flow_From_RecordDecision</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_AskConcerns</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_AskConcerns" name="Ask if they have any other concerns">
+      <bpmn:documentation>Discovery Question:
+"Beyond the main issue, is there anything else preventing you from getting max value today?"
+- Listen for 'Secondary Objections'.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_AskConcerns</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split_Final" name="Process Feedback">
+      <bpmn:incoming>Flow_To_Split4</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_NoteLearnings</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_SendLearnings</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_NoteLearnings" name="Note down important learnings from the conversation">
+      <bpmn:documentation>Knowledge Sharing:
+- Add qualitative notes to the #product-feedback Slack channel.
+- Tag relevant Product Owner if a specific bug or feature was the 'Deal Breaker'.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_NoteLearnings</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_NoteLearnings</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SendLearnings" name="Send learnings to appropriate managers">
+      <bpmn:documentation>Escalation:
+- Critical Bugs: Create Jira Ticket (Priority: High).
+- Feature Request: Add to 'Voice of Customer' aggregate report for next Sprint Planning.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SendLearnings</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_SendLearnings</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join_Final">
+      <bpmn:incoming>Flow_From_NoteLearnings</bpmn:incoming>
+      <bpmn:incoming>Flow_From_SendLearnings</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_RecordDetails" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_RecordDetails" targetRef="Task_AnalyzeProductUse" />
+    <bpmn:sequenceFlow id="Flow_To_Split1" sourceRef="Task_AnalyzeProductUse" targetRef="Gateway_Split_Contact" />
+    <bpmn:sequenceFlow id="Flow_To_ConfirmCall" sourceRef="Gateway_Split_Contact" targetRef="Task_ConfirmCall" />
+    <bpmn:sequenceFlow id="Flow_To_RecordResponse" sourceRef="Gateway_Split_Contact" targetRef="Task_RecordResponse" />
+    <bpmn:sequenceFlow id="Flow_From_ConfirmCall" sourceRef="Task_ConfirmCall" targetRef="Gateway_Join_Contact" />
+    <bpmn:sequenceFlow id="Flow_From_RecordResponse" sourceRef="Task_RecordResponse" targetRef="Gateway_Join_Contact" />
+    <bpmn:sequenceFlow id="Flow_To_Summarize" sourceRef="Gateway_Join_Contact" targetRef="Task_Summarize" />
+    <bpmn:sequenceFlow id="Flow_To_Split2" sourceRef="Task_Summarize" targetRef="Gateway_Split_Incentives" />
+    <bpmn:sequenceFlow id="Flow_To_Offer" sourceRef="Gateway_Split_Incentives" targetRef="Task_Offer" />
+    <bpmn:sequenceFlow id="Flow_To_Metrics" sourceRef="Gateway_Split_Incentives" targetRef="Task_Metrics" />
+    <bpmn:sequenceFlow id="Flow_To_DescribeIdeas" sourceRef="Task_Offer" targetRef="Task_DescribeIdeas" />
+    <bpmn:sequenceFlow id="Flow_From_DescribeIdeas" sourceRef="Task_DescribeIdeas" targetRef="Gateway_Join_Incentives" />
+    <bpmn:sequenceFlow id="Flow_From_Metrics" sourceRef="Task_Metrics" targetRef="Gateway_Join_Incentives" />
+    <bpmn:sequenceFlow id="Flow_To_Split3" sourceRef="Gateway_Join_Incentives" targetRef="Gateway_Split_Outcome" />
+    <bpmn:sequenceFlow id="Flow_To_Thank" sourceRef="Gateway_Split_Outcome" targetRef="Task_Thank" />
+    <bpmn:sequenceFlow id="Flow_To_RecordDecision" sourceRef="Gateway_Split_Outcome" targetRef="Task_RecordDecision" />
+    <bpmn:sequenceFlow id="Flow_From_Thank" sourceRef="Task_Thank" targetRef="Gateway_Join_Outcome" />
+    <bpmn:sequenceFlow id="Flow_From_RecordDecision" sourceRef="Task_RecordDecision" targetRef="Gateway_Join_Outcome" />
+    <bpmn:sequenceFlow id="Flow_To_AskConcerns" sourceRef="Gateway_Join_Outcome" targetRef="Task_AskConcerns" />
+    <bpmn:sequenceFlow id="Flow_To_Split4" sourceRef="Task_AskConcerns" targetRef="Gateway_Split_Final" />
+    <bpmn:sequenceFlow id="Flow_To_NoteLearnings" sourceRef="Gateway_Split_Final" targetRef="Task_NoteLearnings" />
+    <bpmn:sequenceFlow id="Flow_To_SendLearnings" sourceRef="Gateway_Split_Final" targetRef="Task_SendLearnings" />
+    <bpmn:sequenceFlow id="Flow_From_NoteLearnings" sourceRef="Task_NoteLearnings" targetRef="Gateway_Join_Final" />
+    <bpmn:sequenceFlow id="Flow_From_SendLearnings" sourceRef="Task_SendLearnings" targetRef="Gateway_Join_Final" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_Join_Final" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_churn_rate_prevention_process_59">
+    <bpmndi:BPMNPlane id="BPMNPlane_churn_rate_prevention_process_59" bpmnElement="churn_rate_prevention_process_59">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordDetails_di" bpmnElement="Task_RecordDetails">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnalyzeProductUse_di" bpmnElement="Task_AnalyzeProductUse">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Contact_di" bpmnElement="Gateway_Split_Contact">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfirmCall_di" bpmnElement="Task_ConfirmCall">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Contact_di" bpmnElement="Gateway_Join_Contact">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Summarize_di" bpmnElement="Task_Summarize">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Incentives_di" bpmnElement="Gateway_Split_Incentives">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Offer_di" bpmnElement="Task_Offer">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DescribeIdeas_di" bpmnElement="Task_DescribeIdeas">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Incentives_di" bpmnElement="Gateway_Join_Incentives">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Outcome_di" bpmnElement="Gateway_Split_Outcome">
+        <dc:Bounds x="1700" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Thank_di" bpmnElement="Task_Thank">
+        <dc:Bounds x="1825" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Outcome_di" bpmnElement="Gateway_Join_Outcome">
+        <dc:Bounds x="2000" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AskConcerns_di" bpmnElement="Task_AskConcerns">
+        <dc:Bounds x="2125" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Final_di" bpmnElement="Gateway_Split_Final">
+        <dc:Bounds x="2300" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NoteLearnings_di" bpmnElement="Task_NoteLearnings">
+        <dc:Bounds x="2425" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Final_di" bpmnElement="Gateway_Join_Final">
+        <dc:Bounds x="2600" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="2757" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordResponse_di" bpmnElement="Task_RecordResponse">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Metrics_di" bpmnElement="Task_Metrics">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordDecision_di" bpmnElement="Task_RecordDecision">
+        <dc:Bounds x="1825" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendLearnings_di" bpmnElement="Task_SendLearnings">
+        <dc:Bounds x="2425" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split1_di" bpmnElement="Flow_To_Split1">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ConfirmCall_di" bpmnElement="Flow_To_ConfirmCall">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_RecordResponse_di" bpmnElement="Flow_To_RecordResponse">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ConfirmCall_di" bpmnElement="Flow_From_ConfirmCall">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Summarize_di" bpmnElement="Flow_To_Summarize">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split2_di" bpmnElement="Flow_To_Split2">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Offer_di" bpmnElement="Flow_To_Offer">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Metrics_di" bpmnElement="Flow_To_Metrics">
+        <di:waypoint x="1125" y="95" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_DescribeIdeas_di" bpmnElement="Flow_To_DescribeIdeas">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_DescribeIdeas_di" bpmnElement="Flow_From_DescribeIdeas">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split3_di" bpmnElement="Flow_To_Split3">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1700" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Thank_di" bpmnElement="Flow_To_Thank">
+        <di:waypoint x="1750" y="70" />
+        <di:waypoint x="1825" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_RecordDecision_di" bpmnElement="Flow_To_RecordDecision">
+        <di:waypoint x="1725" y="95" />
+        <di:waypoint x="1725" y="210" />
+        <di:waypoint x="1825" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Thank_di" bpmnElement="Flow_From_Thank">
+        <di:waypoint x="1925" y="70" />
+        <di:waypoint x="2000" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_AskConcerns_di" bpmnElement="Flow_To_AskConcerns">
+        <di:waypoint x="2050" y="70" />
+        <di:waypoint x="2125" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split4_di" bpmnElement="Flow_To_Split4">
+        <di:waypoint x="2225" y="70" />
+        <di:waypoint x="2300" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_NoteLearnings_di" bpmnElement="Flow_To_NoteLearnings">
+        <di:waypoint x="2350" y="70" />
+        <di:waypoint x="2425" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SendLearnings_di" bpmnElement="Flow_To_SendLearnings">
+        <di:waypoint x="2325" y="95" />
+        <di:waypoint x="2325" y="210" />
+        <di:waypoint x="2425" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_NoteLearnings_di" bpmnElement="Flow_From_NoteLearnings">
+        <di:waypoint x="2525" y="70" />
+        <di:waypoint x="2600" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="2650" y="70" />
+        <di:waypoint x="2757" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_RecordResponse_di" bpmnElement="Flow_From_RecordResponse">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="825" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Metrics_di" bpmnElement="Flow_From_Metrics">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1575" y="210" />
+        <di:waypoint x="1575" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_RecordDecision_di" bpmnElement="Flow_From_RecordDecision">
+        <di:waypoint x="1925" y="210" />
+        <di:waypoint x="2025" y="210" />
+        <di:waypoint x="2025" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_SendLearnings_di" bpmnElement="Flow_From_SendLearnings">
+        <di:waypoint x="2525" y="210" />
+        <di:waypoint x="2625" y="210" />
+        <di:waypoint x="2625" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

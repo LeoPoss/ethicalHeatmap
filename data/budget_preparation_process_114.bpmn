@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Budget_114" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="budget_preparation_process_114" isExecutable="true">
+    <bpmn:documentation>Annual Departmental Budget Preparation. Goal: Develop a realistic financial roadmap that supports strategic objectives while maintaining fiscal discipline.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SetTargetDate" name="Set target date for approval">
+      <bpmn:documentation>Deadline: October 15th. 
+This ensures approval before the start of the new fiscal year.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EvaluateVariances" name="Evaluate any significant variances">
+      <bpmn:documentation>Analyze YTD actuals vs. last year's budget. Explain any variance > 10%.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split_Goals" name="Set Objectives">
+      <bpmn:incoming>Flow_To_Split1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_DefineGoals</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_DetermineWays</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_DefineGoals" name="Define budget goals">
+      <bpmn:documentation>Strategic Alignment:
+1. Executive Board sets annual revenue target.
+2. CFO defines EBITDA margin goal (e.g., 20%).
+3. Distribute "Budget Guidelines" memo to Departments.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_DefineGoals</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_DefineGoals</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DetermineWays" name="Determine ways of achieving the goals">
+      <bpmn:documentation>Brainstorm initiatives (e.g., "Implement new CRM"). Estimate ROI for each initiative.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_DetermineWays</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_DetermineWays</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join_Goals">
+      <bpmn:incoming>Flow_From_DefineGoals</bpmn:incoming>
+      <bpmn:incoming>Flow_From_DetermineWays</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Gateway_Split_Expenses" name="Forecast Costs">
+      <bpmn:incoming>Flow_To_Split2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_EstimateCost</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ListExpenses</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_EstimateCost" name="Estimate revenue">
+      <bpmn:documentation>Sales Forecasting:
+- Analyze Pipeline pipeline weighted probability.
+- Review historical seasonality.
+- Factor in price increases and churn rate.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_EstimateCost</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_EstimateCost</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ListExpenses" name="Estimate expenses">
+      <bpmn:documentation>Cost Forecasting (Bottom-Up):
+- Fixed Costs: Rent, Salaries, Insurance.
+- Variable Costs: Marketing Ad Spend, Travel, COGS.
+- Apply inflation index (CPI).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ListExpenses</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ListExpenses</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join_Expenses">
+      <bpmn:incoming>Flow_From_EstimateCost</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ListExpenses</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split3</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:inclusiveGateway id="Gateway_Split_Income" name="Forecast Revenue">
+      <bpmn:incoming>Flow_To_Split3</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ListIncome</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ProjectIncome</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_ListIncome" name="List all sources of income">
+      <bpmn:documentation>Identify revenue streams: Recurring subscriptions, One-time services, Upsells.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ListIncome</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ListIncome</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProjectIncome" name="Communicate final budget">
+      <bpmn:documentation>Distribution:
+- Department Heads receive their specific "Budget Book".
+- Load monthly targets into BI Dashboard.
+- Schedule quarterly variance review cadence.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ProjectIncome</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ProjectIncome</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join_Income">
+      <bpmn:incoming>Flow_From_ListIncome</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ProjectIncome</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split4</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:inclusiveGateway id="Gateway_Split_Finalize" name="Consolidate Budget">
+      <bpmn:incoming>Flow_To_Split4</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Finalize</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Record</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_FinalizeBudget" name="Review draft budget">
+      <bpmn:documentation>FP&amp;A Review:
+- Variance Analysis: Compare vs Prior Year (PY).
+- Sanity Check: Are growth assumptions realistic?
+- Consolidate into Master Budget.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Finalize</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Finalize</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordData" name="Record financial data in a budget spreadsheet">
+      <bpmn:documentation>Upload final draft to the shared Finance Drive named 'FY2025_Dept_Budget_Draft_v1.xlsx'.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Record</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Record</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join_Finalize">
+      <bpmn:incoming>Flow_From_Finalize</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Record</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split5</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:inclusiveGateway id="Gateway_Split_Approval" name="Seek Executive Approval">
+      <bpmn:incoming>Flow_To_Split5</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Request</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Obtain</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_RequestApproval" name="Request approval from top management">
+      <bpmn:documentation>Schedule a 30-min presentation with the CFO and VP.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Request</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Request</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ObtainApproval" name="Obtain approval from top management">
+      <bpmn:documentation>Get digital signature on the specific budget authorization form.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Obtain</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Obtain</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_Join_Approval">
+      <bpmn:incoming>Flow_From_Request</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Obtain</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_SetTargetDate" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SetTargetDate" targetRef="Task_EvaluateVariances" />
+    <bpmn:sequenceFlow id="Flow_To_Split1" sourceRef="Task_EvaluateVariances" targetRef="Gateway_Split_Goals" />
+    <bpmn:sequenceFlow id="Flow_To_DefineGoals" sourceRef="Gateway_Split_Goals" targetRef="Task_DefineGoals" />
+    <bpmn:sequenceFlow id="Flow_To_DetermineWays" sourceRef="Gateway_Split_Goals" targetRef="Task_DetermineWays" />
+    <bpmn:sequenceFlow id="Flow_From_DefineGoals" sourceRef="Task_DefineGoals" targetRef="Gateway_Join_Goals" />
+    <bpmn:sequenceFlow id="Flow_From_DetermineWays" sourceRef="Task_DetermineWays" targetRef="Gateway_Join_Goals" />
+    <bpmn:sequenceFlow id="Flow_To_Split2" sourceRef="Gateway_Join_Goals" targetRef="Gateway_Split_Expenses" />
+    <bpmn:sequenceFlow id="Flow_To_EstimateCost" sourceRef="Gateway_Split_Expenses" targetRef="Task_EstimateCost" />
+    <bpmn:sequenceFlow id="Flow_To_ListExpenses" sourceRef="Gateway_Split_Expenses" targetRef="Task_ListExpenses" />
+    <bpmn:sequenceFlow id="Flow_From_EstimateCost" sourceRef="Task_EstimateCost" targetRef="Gateway_Join_Expenses" />
+    <bpmn:sequenceFlow id="Flow_From_ListExpenses" sourceRef="Task_ListExpenses" targetRef="Gateway_Join_Expenses" />
+    <bpmn:sequenceFlow id="Flow_To_Split3" sourceRef="Gateway_Join_Expenses" targetRef="Gateway_Split_Income" />
+    <bpmn:sequenceFlow id="Flow_To_ListIncome" sourceRef="Gateway_Split_Income" targetRef="Task_ListIncome" />
+    <bpmn:sequenceFlow id="Flow_To_ProjectIncome" sourceRef="Gateway_Split_Income" targetRef="Task_ProjectIncome" />
+    <bpmn:sequenceFlow id="Flow_From_ListIncome" sourceRef="Task_ListIncome" targetRef="Gateway_Join_Income" />
+    <bpmn:sequenceFlow id="Flow_From_ProjectIncome" sourceRef="Task_ProjectIncome" targetRef="Gateway_Join_Income" />
+    <bpmn:sequenceFlow id="Flow_To_Split4" sourceRef="Gateway_Join_Income" targetRef="Gateway_Split_Finalize" />
+    <bpmn:sequenceFlow id="Flow_To_Finalize" sourceRef="Gateway_Split_Finalize" targetRef="Task_FinalizeBudget" />
+    <bpmn:sequenceFlow id="Flow_To_Record" sourceRef="Gateway_Split_Finalize" targetRef="Task_RecordData" />
+    <bpmn:sequenceFlow id="Flow_From_Finalize" sourceRef="Task_FinalizeBudget" targetRef="Gateway_Join_Finalize" />
+    <bpmn:sequenceFlow id="Flow_From_Record" sourceRef="Task_RecordData" targetRef="Gateway_Join_Finalize" />
+    <bpmn:sequenceFlow id="Flow_To_Split5" sourceRef="Gateway_Join_Finalize" targetRef="Gateway_Split_Approval" />
+    <bpmn:sequenceFlow id="Flow_To_Request" sourceRef="Gateway_Split_Approval" targetRef="Task_RequestApproval" />
+    <bpmn:sequenceFlow id="Flow_To_Obtain" sourceRef="Gateway_Split_Approval" targetRef="Task_ObtainApproval" />
+    <bpmn:sequenceFlow id="Flow_From_Request" sourceRef="Task_RequestApproval" targetRef="Gateway_Join_Approval" />
+    <bpmn:sequenceFlow id="Flow_From_Obtain" sourceRef="Task_ObtainApproval" targetRef="Gateway_Join_Approval" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_Join_Approval" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_budget_preparation_process_114">
+    <bpmndi:BPMNPlane id="BPMNPlane_budget_preparation_process_114" bpmnElement="budget_preparation_process_114">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SetTargetDate_di" bpmnElement="Task_SetTargetDate">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvaluateVariances_di" bpmnElement="Task_EvaluateVariances">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Goals_di" bpmnElement="Gateway_Split_Goals">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DefineGoals_di" bpmnElement="Task_DefineGoals">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Goals_di" bpmnElement="Gateway_Join_Goals">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Expenses_di" bpmnElement="Gateway_Split_Expenses">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EstimateCost_di" bpmnElement="Task_EstimateCost">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Expenses_di" bpmnElement="Gateway_Join_Expenses">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Income_di" bpmnElement="Gateway_Split_Income">
+        <dc:Bounds x="1400" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ListIncome_di" bpmnElement="Task_ListIncome">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Income_di" bpmnElement="Gateway_Join_Income">
+        <dc:Bounds x="1700" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Finalize_di" bpmnElement="Gateway_Split_Finalize">
+        <dc:Bounds x="1850" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FinalizeBudget_di" bpmnElement="Task_FinalizeBudget">
+        <dc:Bounds x="1975" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Finalize_di" bpmnElement="Gateway_Join_Finalize">
+        <dc:Bounds x="2150" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_Approval_di" bpmnElement="Gateway_Split_Approval">
+        <dc:Bounds x="2300" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestApproval_di" bpmnElement="Task_RequestApproval">
+        <dc:Bounds x="2425" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_Approval_di" bpmnElement="Gateway_Join_Approval">
+        <dc:Bounds x="2600" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="2757" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DetermineWays_di" bpmnElement="Task_DetermineWays">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ListExpenses_di" bpmnElement="Task_ListExpenses">
+        <dc:Bounds x="1075" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProjectIncome_di" bpmnElement="Task_ProjectIncome">
+        <dc:Bounds x="1525" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordData_di" bpmnElement="Task_RecordData">
+        <dc:Bounds x="1975" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ObtainApproval_di" bpmnElement="Task_ObtainApproval">
+        <dc:Bounds x="2425" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split1_di" bpmnElement="Flow_To_Split1">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_DefineGoals_di" bpmnElement="Flow_To_DefineGoals">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_DetermineWays_di" bpmnElement="Flow_To_DetermineWays">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_DefineGoals_di" bpmnElement="Flow_From_DefineGoals">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split2_di" bpmnElement="Flow_To_Split2">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_EstimateCost_di" bpmnElement="Flow_To_EstimateCost">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ListExpenses_di" bpmnElement="Flow_To_ListExpenses">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="1075" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_EstimateCost_di" bpmnElement="Flow_From_EstimateCost">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split3_di" bpmnElement="Flow_To_Split3">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1400" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ListIncome_di" bpmnElement="Flow_To_ListIncome">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ProjectIncome_di" bpmnElement="Flow_To_ProjectIncome">
+        <di:waypoint x="1425" y="95" />
+        <di:waypoint x="1425" y="210" />
+        <di:waypoint x="1525" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ListIncome_di" bpmnElement="Flow_From_ListIncome">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1700" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split4_di" bpmnElement="Flow_To_Split4">
+        <di:waypoint x="1750" y="70" />
+        <di:waypoint x="1850" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Finalize_di" bpmnElement="Flow_To_Finalize">
+        <di:waypoint x="1900" y="70" />
+        <di:waypoint x="1975" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Record_di" bpmnElement="Flow_To_Record">
+        <di:waypoint x="1875" y="95" />
+        <di:waypoint x="1875" y="210" />
+        <di:waypoint x="1975" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Finalize_di" bpmnElement="Flow_From_Finalize">
+        <di:waypoint x="2075" y="70" />
+        <di:waypoint x="2150" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split5_di" bpmnElement="Flow_To_Split5">
+        <di:waypoint x="2200" y="70" />
+        <di:waypoint x="2300" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Request_di" bpmnElement="Flow_To_Request">
+        <di:waypoint x="2350" y="70" />
+        <di:waypoint x="2425" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Obtain_di" bpmnElement="Flow_To_Obtain">
+        <di:waypoint x="2325" y="95" />
+        <di:waypoint x="2325" y="210" />
+        <di:waypoint x="2425" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Request_di" bpmnElement="Flow_From_Request">
+        <di:waypoint x="2525" y="70" />
+        <di:waypoint x="2600" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="2650" y="70" />
+        <di:waypoint x="2757" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_DetermineWays_di" bpmnElement="Flow_From_DetermineWays">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="825" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ListExpenses_di" bpmnElement="Flow_From_ListExpenses">
+        <di:waypoint x="1175" y="210" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1275" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ProjectIncome_di" bpmnElement="Flow_From_ProjectIncome">
+        <di:waypoint x="1625" y="210" />
+        <di:waypoint x="1725" y="210" />
+        <di:waypoint x="1725" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Record_di" bpmnElement="Flow_From_Record">
+        <di:waypoint x="2075" y="210" />
+        <di:waypoint x="2175" y="210" />
+        <di:waypoint x="2175" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Obtain_di" bpmnElement="Flow_From_Obtain">
+        <di:waypoint x="2525" y="210" />
+        <di:waypoint x="2625" y="210" />
+        <di:waypoint x="2625" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_CustomerSupport_170" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="customer_support_process_for_the_ticket_management_170" isExecutable="true">
+    <bpmn:documentation>Level 1 Support Triage Process. 
+Objective: Categorize incoming tickets within 15 minutes of receipt and resolve simple queries or request clarification.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Ticket Received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_CheckTicketType" name="Analyze Ticket Content">
+      <bpmn:documentation>1. Review Customer SLA Tier (Gold/Silver/Bronze).
+2. Scan Subject Line for keywords (e.g., 'Crash', 'Login', 'Invoice').
+3. Check previous ticket history for recurring issues.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_TicketTypeSplit" name="Categorize Ticket">
+      <bpmn:incoming>Flow_To_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_AppQuestion</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_NotSure</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_AppQuestion" name="Handle Known App Issue">
+      <bpmn:documentation>Search Internal Knowledge Base (KB).
+- If Bug: Link Jira ID and tag ticket as 'Bug Report'.
+- If Feature Request: Tag as 'Product Feedback'.
+- If How-To: Copy link to public Help Center article.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_AppQuestion</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_AppQuestion</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_NotSure" name="Request Clarification">
+      <bpmn:documentation>Issue is unclear or lacks detail.
+Action: Apply 'Macro: Needs Info'.
+Request: Screenshots, Screen Recording, or Steps to Reproduce.
+Status: Set to 'Pending User'.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_NotSure</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_NotSure</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_TicketTypeJoin" name="Formulate Response">
+      <bpmn:incoming>Flow_From_AppQuestion</bpmn:incoming>
+      <bpmn:incoming>Flow_From_NotSure</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Response</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_Response" name="Draft and Send Response">
+      <bpmn:documentation>Combine findings into a single reply.
+Tone check: Empathetic and concise.
+If 'How-To': Paste steps directly in email (do not just link).
+Closing: 'Is there anything else I can help with?'</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Response</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="Ticket Processed">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_CheckTicketType" />
+    <bpmn:sequenceFlow id="Flow_To_Split" sourceRef="Task_CheckTicketType" targetRef="Gateway_TicketTypeSplit" />
+    <bpmn:sequenceFlow id="Flow_To_AppQuestion" sourceRef="Gateway_TicketTypeSplit" targetRef="Task_AppQuestion" />
+    <bpmn:sequenceFlow id="Flow_To_NotSure" sourceRef="Gateway_TicketTypeSplit" targetRef="Task_NotSure" />
+    <bpmn:sequenceFlow id="Flow_From_AppQuestion" sourceRef="Task_AppQuestion" targetRef="Gateway_TicketTypeJoin" />
+    <bpmn:sequenceFlow id="Flow_From_NotSure" sourceRef="Task_NotSure" targetRef="Gateway_TicketTypeJoin" />
+    <bpmn:sequenceFlow id="Flow_To_Response" sourceRef="Gateway_TicketTypeJoin" targetRef="Task_Response" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Task_Response" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_customer_support_process_for_the_ticket_management_170">
+    <bpmndi:BPMNPlane id="BPMNPlane_customer_support_process_for_the_ticket_management_170" bpmnElement="customer_support_process_for_the_ticket_management_170">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="37" y="95" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckTicketType_di" bpmnElement="Task_CheckTicketType">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TicketTypeSplit_di" bpmnElement="Gateway_TicketTypeSplit">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="340" y="23" width="71" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AppQuestion_di" bpmnElement="Task_AppQuestion">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TicketTypeJoin_di" bpmnElement="Gateway_TicketTypeJoin">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Response_di" bpmnElement="Task_Response">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="957" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="934" y="95" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotSure_di" bpmnElement="Task_NotSure">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split_di" bpmnElement="Flow_To_Split">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_AppQuestion_di" bpmnElement="Flow_To_AppQuestion">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_NotSure_di" bpmnElement="Flow_To_NotSure">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_AppQuestion_di" bpmnElement="Flow_From_AppQuestion">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Response_di" bpmnElement="Flow_To_Response">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="957" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_NotSure_di" bpmnElement="Flow_From_NotSure">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

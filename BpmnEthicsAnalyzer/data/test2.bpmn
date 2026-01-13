@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_DataReviewProcess" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.42.0">
+  <bpmn:collaboration id="Collaboration_2">
+    <bpmn:participant id="Participant_test2" name="Data Review Process" processRef="test2" />
+  </bpmn:collaboration>
+  <bpmn:process id="test2" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_2" name="Review Started">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_DataControls" name="Data-controls review">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_2" targetRef="Task_DataControls" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_DataControls" targetRef="Gateway_12bedgn" />
+    <bpmn:task id="Task_Sustainability" name="Sustainability audit">
+      <bpmn:incoming>Flow_1kfwxe0</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_12bedgn">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_1kfwxe0</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16sw7vg</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1kfwxe0" sourceRef="Gateway_12bedgn" targetRef="Task_Sustainability" />
+    <bpmn:task id="Activity_1k36z1n" name="Second audit">
+      <bpmn:incoming>Flow_16sw7vg</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_16sw7vg" sourceRef="Gateway_12bedgn" targetRef="Activity_1k36z1n" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DataReview">
+    <bpmndi:BPMNPlane id="BPMNPlane_2" bpmnElement="Collaboration_2">
+      <bpmndi:BPMNShape id="Participant_DataReview_di" bpmnElement="Participant_test2" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="810" height="390" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_2_di" bpmnElement="StartEvent_2">
+        <dc:Bounds x="222" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="204" y="215" width="73" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DataControls_di" bpmnElement="Task_DataControls">
+        <dc:Bounds x="320" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sustainability_di" bpmnElement="Task_Sustainability">
+        <dc:Bounds x="730" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_12bedgn_di" bpmnElement="Gateway_12bedgn" isMarkerVisible="true">
+        <dc:Bounds x="545" y="165" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1k36z1n_di" bpmnElement="Activity_1k36z1n">
+        <dc:Bounds x="730" y="260" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="258" y="190" />
+        <di:waypoint x="320" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="420" y="190" />
+        <di:waypoint x="545" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1kfwxe0_di" bpmnElement="Flow_1kfwxe0">
+        <di:waypoint x="595" y="190" />
+        <di:waypoint x="730" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16sw7vg_di" bpmnElement="Flow_16sw7vg">
+        <di:waypoint x="570" y="215" />
+        <di:waypoint x="570" y="300" />
+        <di:waypoint x="730" y="300" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

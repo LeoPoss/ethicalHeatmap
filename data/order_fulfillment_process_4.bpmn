@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_OrderFulfillment_4" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="order_fulfillment_process_4" isExecutable="true">
+    <bpmn:documentation>E-commerce Order Fulfillment. Goal: Deliver products accurately within 3 business days while maintaining >99% inventory accuracy.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RecordDetails" name="Record order details">
+      <bpmn:documentation>1. Log into the OMS (Order Management System) dashboard.
+2. Validate that the order payload contains no errors (e.g., missing address fields).
+3. Cross-reference the Transaction ID with the payment gateway to ensure funds are captured.
+Output: Order status set to 'Processing'.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ParallelSplit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelSplit" name="Check Stock Availability">
+      <bpmn:incoming>Flow_To_ParallelSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_RequestProducts</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_CheckStock</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_RequestProducts" name="Request the ordered products from your inventory">
+      <bpmn:documentation>Action: Generate a collective 'Pick List' for the current batch of orders.
+Details: Sort the list by bin location (A-Z) to optimize the picker's walking path.
+System: Print the physical pick sheet or push to handheld scanners.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_RequestProducts</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_RequestProducts</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckStock" name="Check that the products are in stock">
+      <bpmn:documentation>Step 1: Physically verify the item count in the designated bin.
+Step 2: If quantity &lt; required, trigger 'Out of Stock' exception workflow.
+Step 3: If quantity matches, scan the item barcode to reserve it for this order.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_CheckStock</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelJoin">
+      <bpmn:incoming>Flow_From_RequestProducts</bpmn:incoming>
+      <bpmn:incoming>Flow_From_CheckStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Package</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PackageItems" name="Package the items securely">
+      <bpmn:documentation>Packaging Standard:
+- Use box size C for 1-2 items, Box D for 3+.
+- Wrap fragile items in 2 layers of bubble wrap.
+- Include the packing slip and the 'Thank You' card (Version B).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Package</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_InclusiveSplit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_InclusiveSplit" name="Prepare for Shipping">
+      <bpmn:incoming>Flow_To_InclusiveSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_LoadItems</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ExamineOverlaps</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_LoadItems" name="Load items into the delivery vehicle">
+      <bpmn:documentation>Handover Protocol:
+1. Verify the carrier driver's ID.
+2. Scan all packages onto the truck manifest.
+3. Obtain driver signature.
+4. Update order status to 'Shipped'.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_LoadItems</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_LoadItems</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ExamineOverlaps" name="Examine your other orders for delivery overlaps">
+      <bpmn:documentation>Optimization Check:
+- Query the database for other open orders with the same 'Shipping Address'.
+- Logic: If found, merge shipments into a single master tracking number.
+- Benefit: Reduces shipping costs by ~15%.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ExamineOverlaps</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ExamineOverlaps</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_InclusiveJoin">
+      <bpmn:incoming>Flow_From_LoadItems</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ExamineOverlaps</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_SendEmail</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_SendEmail" name="Send a confirmation email to the customer">
+      <bpmn:documentation>Trigger 'Order Shipped' Notification:
+- Template: {{Email_Template_Shipment_Confirm}}
+- Attachments: PDF Invoice.
+- Key Data: Tracking URL, Est. Delivery Date, Support Contact.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SendEmail</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_RecordDetails" />
+    <bpmn:sequenceFlow id="Flow_To_ParallelSplit" sourceRef="Task_RecordDetails" targetRef="Gateway_ParallelSplit" />
+    <bpmn:sequenceFlow id="Flow_To_RequestProducts" sourceRef="Gateway_ParallelSplit" targetRef="Task_RequestProducts" />
+    <bpmn:sequenceFlow id="Flow_To_CheckStock" sourceRef="Gateway_ParallelSplit" targetRef="Task_CheckStock" />
+    <bpmn:sequenceFlow id="Flow_From_RequestProducts" sourceRef="Task_RequestProducts" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_From_CheckStock" sourceRef="Task_CheckStock" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_To_Package" sourceRef="Gateway_ParallelJoin" targetRef="Task_PackageItems" />
+    <bpmn:sequenceFlow id="Flow_To_InclusiveSplit" sourceRef="Task_PackageItems" targetRef="Gateway_InclusiveSplit" />
+    <bpmn:sequenceFlow id="Flow_To_LoadItems" sourceRef="Gateway_InclusiveSplit" targetRef="Task_LoadItems" />
+    <bpmn:sequenceFlow id="Flow_To_ExamineOverlaps" sourceRef="Gateway_InclusiveSplit" targetRef="Task_ExamineOverlaps" />
+    <bpmn:sequenceFlow id="Flow_From_LoadItems" sourceRef="Task_LoadItems" targetRef="Gateway_InclusiveJoin" />
+    <bpmn:sequenceFlow id="Flow_From_ExamineOverlaps" sourceRef="Task_ExamineOverlaps" targetRef="Gateway_InclusiveJoin" />
+    <bpmn:sequenceFlow id="Flow_To_SendEmail" sourceRef="Gateway_InclusiveJoin" targetRef="Task_SendEmail" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Task_SendEmail" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_order_fulfillment_process_4">
+    <bpmndi:BPMNPlane id="BPMNPlane_order_fulfillment_process_4" bpmnElement="order_fulfillment_process_4">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordDetails_di" bpmnElement="Task_RecordDetails">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit_di" bpmnElement="Gateway_ParallelSplit">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestProducts_di" bpmnElement="Task_RequestProducts">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin_di" bpmnElement="Gateway_ParallelJoin">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PackageItems_di" bpmnElement="Task_PackageItems">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InclusiveSplit_di" bpmnElement="Gateway_InclusiveSplit">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LoadItems_di" bpmnElement="Task_LoadItems">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InclusiveJoin_di" bpmnElement="Gateway_InclusiveJoin">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendEmail_di" bpmnElement="Task_SendEmail">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1557" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckStock_di" bpmnElement="Task_CheckStock">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExamineOverlaps_di" bpmnElement="Task_ExamineOverlaps">
+        <dc:Bounds x="1075" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ParallelSplit_di" bpmnElement="Flow_To_ParallelSplit">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_RequestProducts_di" bpmnElement="Flow_To_RequestProducts">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckStock_di" bpmnElement="Flow_To_CheckStock">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_RequestProducts_di" bpmnElement="Flow_From_RequestProducts">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Package_di" bpmnElement="Flow_To_Package">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_InclusiveSplit_di" bpmnElement="Flow_To_InclusiveSplit">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_LoadItems_di" bpmnElement="Flow_To_LoadItems">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ExamineOverlaps_di" bpmnElement="Flow_To_ExamineOverlaps">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="1075" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_LoadItems_di" bpmnElement="Flow_From_LoadItems">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SendEmail_di" bpmnElement="Flow_To_SendEmail">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1557" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_CheckStock_di" bpmnElement="Flow_From_CheckStock">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ExamineOverlaps_di" bpmnElement="Flow_From_ExamineOverlaps">
+        <di:waypoint x="1175" y="210" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1275" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_AR_102" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="accounts_receivable_process_102" isExecutable="true">
+    <bpmn:documentation>Manage the credit-to-cash lifecycle. Objective: Reduce Days Sales Outstanding (DSO) to under 45 days and minimize bad debt write-offs.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RecordBuyer" name="Record the buyer&#39;s details">
+      <bpmn:documentation>Input the new client's legal name, tax ID, and billing contact information into the CRM.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CreditCheck" name="Run a credit check on the purchasing company">
+      <bpmn:documentation>Pull a Dun &amp; Bradstreet report. 
+Action: If credit score &lt; 70, require 50% prepayment.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_InvoiceSplit" name="Distribute Invoice">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_SendInvoice</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_CheckTerms</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_IssueInvoice" name="Issue invoice">
+      <bpmn:documentation>Billing Generation:
+1. Convert Sales Order to Invoice.
+2. Apply relevant Tax Code (e.g., State Sales Tax).
+3. Send to customer's "Accounts Payable" email alias.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SendInvoice</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_SendInvoice</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DetermineStatus" name="Determine payment status">
+      <bpmn:documentation>Aging Analysis:
+- 0-30 Days: Current.
+- 31-60 Days: Overdue (Level 1).
+- 60-90 Days: Severely Overdue (Level 2).
+- >90 Days: Default Risk.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckTerms</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_CheckTerms</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_OrJoin">
+      <bpmn:incoming>Flow_From_SendInvoice</bpmn:incoming>
+      <bpmn:incoming>Flow_From_CheckTerms</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ParallelSplit1</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_PaymentSplit" name="Record Payment">
+      <bpmn:incoming>Flow_To_ParallelSplit1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Contact</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Copy</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Digital</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PostPayment" name="Post payment">
+      <bpmn:documentation>Cash Application:
+1. Debit: Cash/Bank.
+2. Credit: Accounts Receivable.
+3. Clear Customer Sub-ledger balance.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Contact</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Contact</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CallCustomer" name="Call customer">
+      <bpmn:documentation>Collections Call:
+- Script: "Is there a dispute preventing payment?"
+- Goal: Secure a "Promise to Pay" date.
+- Log call notes in CRM.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Copy</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Copy</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Digital" name="Record your activity digitally">
+      <bpmn:documentation>Log the interaction in Salesforce/HubSpot. Tag as "Billing Inquiry" if applicable.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Digital</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Digital</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelJoin1">
+      <bpmn:incoming>Flow_From_Contact</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Copy</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Digital</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ParallelSplit2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Gateway_ParallelSplit2" name="Accounting Split">
+      <bpmn:incoming>Flow_To_ParallelSplit2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_RecordGoods</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_RecordServices</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_CheckPayment" name="Check if payment is received">
+      <bpmn:documentation>Reconciliation:
+- Check Bank Feed for incoming wires/checks.
+- Match amount and Reference ID.
+- Verify payment date vs Due Date.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_RecordGoods</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_RecordGoods</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordServices" name="Record the sales on credit of services">
+      <bpmn:documentation>Debit Accounts Receivable, Credit Service Revenue. Recognize revenue based on % completion if applicable.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_RecordServices</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_RecordServices</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelJoin2">
+      <bpmn:incoming>Flow_From_RecordGoods</bpmn:incoming>
+      <bpmn:incoming>Flow_From_RecordServices</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_RecordBuyer" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_RecordBuyer" targetRef="Task_CreditCheck" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CreditCheck" targetRef="Gateway_OrSplit" />
+    <bpmn:sequenceFlow id="Flow_To_SendInvoice" sourceRef="Gateway_OrSplit" targetRef="Task_SendInvoice" />
+    <bpmn:sequenceFlow id="Flow_To_CheckTerms" sourceRef="Gateway_OrSplit" targetRef="Task_CheckTerms" />
+    <bpmn:sequenceFlow id="Flow_From_SendInvoice" sourceRef="Task_SendInvoice" targetRef="Gateway_OrJoin" />
+    <bpmn:sequenceFlow id="Flow_From_CheckTerms" sourceRef="Task_CheckTerms" targetRef="Gateway_OrJoin" />
+    <bpmn:sequenceFlow id="Flow_To_ParallelSplit1" sourceRef="Gateway_OrJoin" targetRef="Gateway_ParallelSplit1" />
+    <bpmn:sequenceFlow id="Flow_To_Contact" sourceRef="Gateway_ParallelSplit1" targetRef="Task_Contact" />
+    <bpmn:sequenceFlow id="Flow_To_Copy" sourceRef="Gateway_ParallelSplit1" targetRef="Task_Copy" />
+    <bpmn:sequenceFlow id="Flow_To_Digital" sourceRef="Gateway_ParallelSplit1" targetRef="Task_Digital" />
+    <bpmn:sequenceFlow id="Flow_From_Contact" sourceRef="Task_Contact" targetRef="Gateway_ParallelJoin1" />
+    <bpmn:sequenceFlow id="Flow_From_Copy" sourceRef="Task_Copy" targetRef="Gateway_ParallelJoin1" />
+    <bpmn:sequenceFlow id="Flow_From_Digital" sourceRef="Task_Digital" targetRef="Gateway_ParallelJoin1" />
+    <bpmn:sequenceFlow id="Flow_To_ParallelSplit2" sourceRef="Gateway_ParallelJoin1" targetRef="Gateway_ParallelSplit2" />
+    <bpmn:sequenceFlow id="Flow_To_RecordGoods" sourceRef="Gateway_ParallelSplit2" targetRef="Task_RecordGoods" />
+    <bpmn:sequenceFlow id="Flow_To_RecordServices" sourceRef="Gateway_ParallelSplit2" targetRef="Task_RecordServices" />
+    <bpmn:sequenceFlow id="Flow_From_RecordGoods" sourceRef="Task_RecordGoods" targetRef="Gateway_ParallelJoin2" />
+    <bpmn:sequenceFlow id="Flow_From_RecordServices" sourceRef="Task_RecordServices" targetRef="Gateway_ParallelJoin2" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_ParallelJoin2" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_accounts_receivable_process_102">
+    <bpmndi:BPMNPlane id="BPMNPlane_accounts_receivable_process_102" bpmnElement="accounts_receivable_process_102">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordBuyer_di" bpmnElement="Task_RecordBuyer">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreditCheck_di" bpmnElement="Task_CreditCheck">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrSplit_di" bpmnElement="Gateway_OrSplit">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendInvoice_di" bpmnElement="Task_SendInvoice">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrJoin_di" bpmnElement="Gateway_OrJoin">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit1_di" bpmnElement="Gateway_ParallelSplit1">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Contact_di" bpmnElement="Task_Contact">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin1_di" bpmnElement="Gateway_ParallelJoin1">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit2_di" bpmnElement="Gateway_ParallelSplit2">
+        <dc:Bounds x="1400" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordGoods_di" bpmnElement="Task_RecordGoods">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin2_di" bpmnElement="Gateway_ParallelJoin2">
+        <dc:Bounds x="1700" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1857" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckTerms_di" bpmnElement="Task_CheckTerms">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Copy_di" bpmnElement="Task_Copy">
+        <dc:Bounds x="1075" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordServices_di" bpmnElement="Task_RecordServices">
+        <dc:Bounds x="1525" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Digital_di" bpmnElement="Task_Digital">
+        <dc:Bounds x="1075" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SendInvoice_di" bpmnElement="Flow_To_SendInvoice">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckTerms_di" bpmnElement="Flow_To_CheckTerms">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_SendInvoice_di" bpmnElement="Flow_From_SendInvoice">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ParallelSplit1_di" bpmnElement="Flow_To_ParallelSplit1">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Contact_di" bpmnElement="Flow_To_Contact">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Copy_di" bpmnElement="Flow_To_Copy">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="1075" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Digital_di" bpmnElement="Flow_To_Digital">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="350" />
+        <di:waypoint x="1075" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Contact_di" bpmnElement="Flow_From_Contact">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ParallelSplit2_di" bpmnElement="Flow_To_ParallelSplit2">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1400" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_RecordGoods_di" bpmnElement="Flow_To_RecordGoods">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_RecordServices_di" bpmnElement="Flow_To_RecordServices">
+        <di:waypoint x="1425" y="95" />
+        <di:waypoint x="1425" y="210" />
+        <di:waypoint x="1525" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_RecordGoods_di" bpmnElement="Flow_From_RecordGoods">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1700" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1750" y="70" />
+        <di:waypoint x="1857" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_CheckTerms_di" bpmnElement="Flow_From_CheckTerms">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="825" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Copy_di" bpmnElement="Flow_From_Copy">
+        <di:waypoint x="1175" y="210" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1275" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_RecordServices_di" bpmnElement="Flow_From_RecordServices">
+        <di:waypoint x="1625" y="210" />
+        <di:waypoint x="1725" y="210" />
+        <di:waypoint x="1725" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Digital_di" bpmnElement="Flow_From_Digital">
+        <di:waypoint x="1175" y="350" />
+        <di:waypoint x="1275" y="350" />
+        <di:waypoint x="1275" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

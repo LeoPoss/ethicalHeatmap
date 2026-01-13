@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ClientOnboarding_139" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="client_onboarding_process_for_a_marketing_agency_139" isExecutable="true">
+    <bpmn:documentation>New Client Onboarding. Goal: Establish trust, gather necessary assets, and align on KPIs to ensure a successful partnership launch.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_OnboardingCall" name="Have an onboarding call with the client">
+      <bpmn:documentation>Kick-off Agenda (60 mins):
+1. Team Intros (10m): Assign Project Manager and Creative Lead.
+2. Comms (5m): Establish Slack channel #client-name and escalation path.
+3. Priorities (45m): Review Scope of Work (SOW) and align on 'Success KPIs' for Q1.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_AgendaSplit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_AgendaSplit" name="Post-Call Actions">
+      <bpmn:incoming>Flow_To_AgendaSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_GetApproval</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_UpdateCRM</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_GetApproval" name="Get approval for the first draft">
+      <bpmn:documentation>Sign-Off Process:
+1. Submit initial Strategy Document via DocuSign or client portal.
+2. Requirement: Must receive explicit "Signed-Off" status (not just verbal OK).
+3. Record approval date in Asana.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_GetApproval</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_GetApproval</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_UpdateCRM" name="Update client&#39;s CRM">
+      <bpmn:documentation>Data Integrity Check (HubSpot):
+- Verify 'Main Point of Contact' email and phone.
+- Confirm 'Billing Address' matches the contract.
+- Set Lifecycle Stage to "Customer".</bpmn:documentation>
+      <bpmn:incoming>Flow_To_UpdateCRM</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_UpdateCRM</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_AgendaJoin">
+      <bpmn:incoming>Flow_From_GetApproval</bpmn:incoming>
+      <bpmn:incoming>Flow_From_UpdateCRM</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ProjectSplit</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_ProjectSplit" name="Project Initiation">
+      <bpmn:incoming>Flow_To_ProjectSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_InformClient</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_AssignWork</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_InformClient" name="Inform client of project start">
+      <bpmn:documentation>Communication:
+- Send "Project Active" email.
+- Include: Detailed Timeline (Gantt Chart link) and "Next Steps" overview.
+- Set expectations for weekly reporting cadence (e.g., every Friday).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_InformClient</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_InformClient</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AssignWork" name="Assign work to the team">
+      <bpmn:documentation>Resource Allocation:
+1. Create project board in Asana/Jira.
+2. Break down deliverables into sub-tasks.
+3. Assign owners based on current capacity and skillset match.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_AssignWork</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_AssignWork</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ProjectJoin">
+      <bpmn:incoming>Flow_From_InformClient</bpmn:incoming>
+      <bpmn:incoming>Flow_From_AssignWork</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_FollowUpSplit</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:inclusiveGateway id="Gateway_FollowUpSplit" name="Feedback Loop">
+      <bpmn:incoming>Flow_To_FollowUpSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_FollowUpCall</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_SendSurvey</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_MakeChanges</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_FollowUpCall" name="Have a follow-up call">
+      <bpmn:documentation>Week 1 Check-in (15 mins):
+- Prompt: "How are you finding the process so far?"
+- Identify immediate blockers or access issues.
+- Confirm first milestone delivery date.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_FollowUpCall</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_FollowUpCall</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SendSurvey" name="Send a post-onboarding survey">
+      <bpmn:documentation>Quality Assurance:
+- Trigger automated NPS survey via email.
+- Target: Net Promoter Score > 9/10.
+- If score &lt; 8, Project Manager must manually follow up within 24h.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SendSurvey</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_SendSurvey</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_MakeChanges" name="Make changes based on follow-up call">
+      <bpmn:documentation>Correction:
+- Update Project Scope if initial assumptions were incorrect.
+- Re-negotiate timeline if new blockers were discovered.
+- Document all changes in a "Change Order" form.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_MakeChanges</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_MakeChanges</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_FollowUpJoin">
+      <bpmn:incoming>Flow_From_FollowUpCall</bpmn:incoming>
+      <bpmn:incoming>Flow_From_SendSurvey</bpmn:incoming>
+      <bpmn:incoming>Flow_From_MakeChanges</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_OnboardingCall" />
+    <bpmn:sequenceFlow id="Flow_To_AgendaSplit" sourceRef="Task_OnboardingCall" targetRef="Gateway_AgendaSplit" />
+    <bpmn:sequenceFlow id="Flow_To_GetApproval" sourceRef="Gateway_AgendaSplit" targetRef="Task_GetApproval" />
+    <bpmn:sequenceFlow id="Flow_To_UpdateCRM" sourceRef="Gateway_AgendaSplit" targetRef="Task_UpdateCRM" />
+    <bpmn:sequenceFlow id="Flow_From_GetApproval" sourceRef="Task_GetApproval" targetRef="Gateway_AgendaJoin" />
+    <bpmn:sequenceFlow id="Flow_From_UpdateCRM" sourceRef="Task_UpdateCRM" targetRef="Gateway_AgendaJoin" />
+    <bpmn:sequenceFlow id="Flow_To_ProjectSplit" sourceRef="Gateway_AgendaJoin" targetRef="Gateway_ProjectSplit" />
+    <bpmn:sequenceFlow id="Flow_To_InformClient" sourceRef="Gateway_ProjectSplit" targetRef="Task_InformClient" />
+    <bpmn:sequenceFlow id="Flow_To_AssignWork" sourceRef="Gateway_ProjectSplit" targetRef="Task_AssignWork" />
+    <bpmn:sequenceFlow id="Flow_From_InformClient" sourceRef="Task_InformClient" targetRef="Gateway_ProjectJoin" />
+    <bpmn:sequenceFlow id="Flow_From_AssignWork" sourceRef="Task_AssignWork" targetRef="Gateway_ProjectJoin" />
+    <bpmn:sequenceFlow id="Flow_To_FollowUpSplit" sourceRef="Gateway_ProjectJoin" targetRef="Gateway_FollowUpSplit" />
+    <bpmn:sequenceFlow id="Flow_To_FollowUpCall" sourceRef="Gateway_FollowUpSplit" targetRef="Task_FollowUpCall" />
+    <bpmn:sequenceFlow id="Flow_To_SendSurvey" sourceRef="Gateway_FollowUpSplit" targetRef="Task_SendSurvey" />
+    <bpmn:sequenceFlow id="Flow_To_MakeChanges" sourceRef="Gateway_FollowUpSplit" targetRef="Task_MakeChanges" />
+    <bpmn:sequenceFlow id="Flow_From_FollowUpCall" sourceRef="Task_FollowUpCall" targetRef="Gateway_FollowUpJoin" />
+    <bpmn:sequenceFlow id="Flow_From_SendSurvey" sourceRef="Task_SendSurvey" targetRef="Gateway_FollowUpJoin" />
+    <bpmn:sequenceFlow id="Flow_From_MakeChanges" sourceRef="Task_MakeChanges" targetRef="Gateway_FollowUpJoin" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_FollowUpJoin" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_client_onboarding_process_for_a_marketing_agency_139">
+    <bpmndi:BPMNPlane id="BPMNPlane_client_onboarding_process_for_a_marketing_agency_139" bpmnElement="client_onboarding_process_for_a_marketing_agency_139">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OnboardingCall_di" bpmnElement="Task_OnboardingCall">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AgendaSplit_di" bpmnElement="Gateway_AgendaSplit">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GetApproval_di" bpmnElement="Task_GetApproval">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AgendaJoin_di" bpmnElement="Gateway_AgendaJoin">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ProjectSplit_di" bpmnElement="Gateway_ProjectSplit">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InformClient_di" bpmnElement="Task_InformClient">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ProjectJoin_di" bpmnElement="Gateway_ProjectJoin">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FollowUpSplit_di" bpmnElement="Gateway_FollowUpSplit">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FollowUpCall_di" bpmnElement="Task_FollowUpCall">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FollowUpJoin_di" bpmnElement="Gateway_FollowUpJoin">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1707" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UpdateCRM_di" bpmnElement="Task_UpdateCRM">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignWork_di" bpmnElement="Task_AssignWork">
+        <dc:Bounds x="925" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendSurvey_di" bpmnElement="Task_SendSurvey">
+        <dc:Bounds x="1375" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MakeChanges_di" bpmnElement="Task_MakeChanges">
+        <dc:Bounds x="1375" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_AgendaSplit_di" bpmnElement="Flow_To_AgendaSplit">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_GetApproval_di" bpmnElement="Flow_To_GetApproval">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_UpdateCRM_di" bpmnElement="Flow_To_UpdateCRM">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_GetApproval_di" bpmnElement="Flow_From_GetApproval">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ProjectSplit_di" bpmnElement="Flow_To_ProjectSplit">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_InformClient_di" bpmnElement="Flow_To_InformClient">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_AssignWork_di" bpmnElement="Flow_To_AssignWork">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="925" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_InformClient_di" bpmnElement="Flow_From_InformClient">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_FollowUpSplit_di" bpmnElement="Flow_To_FollowUpSplit">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_FollowUpCall_di" bpmnElement="Flow_To_FollowUpCall">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SendSurvey_di" bpmnElement="Flow_To_SendSurvey">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1375" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_MakeChanges_di" bpmnElement="Flow_To_MakeChanges">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="350" />
+        <di:waypoint x="1375" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_FollowUpCall_di" bpmnElement="Flow_From_FollowUpCall">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1707" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_UpdateCRM_di" bpmnElement="Flow_From_UpdateCRM">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_AssignWork_di" bpmnElement="Flow_From_AssignWork">
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1125" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_SendSurvey_di" bpmnElement="Flow_From_SendSurvey">
+        <di:waypoint x="1475" y="210" />
+        <di:waypoint x="1575" y="210" />
+        <di:waypoint x="1575" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_MakeChanges_di" bpmnElement="Flow_From_MakeChanges">
+        <di:waypoint x="1475" y="350" />
+        <di:waypoint x="1575" y="350" />
+        <di:waypoint x="1575" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

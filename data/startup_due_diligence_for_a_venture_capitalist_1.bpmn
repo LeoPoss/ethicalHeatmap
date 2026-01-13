@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_StartupDD_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="startup_due_diligence_for_a_venture_capitalist_1" isExecutable="true">
+    <bpmn:documentation>Venture Capital Investment Due Diligence. Goal: Rigorous assessment of startup viability to minimize risk and maximize portfolio returns.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_LearnFailures" name="Learn how to identify future failures">
+      <bpmn:documentation>Pattern Recognition:
+- Review "Lessons Learned" database from previous failed portfolio companies (e.g., "Premature Scaling", "Cofounder Conflict").
+- Create "Anti-Persona" profile for this deal.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ProductSplit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_ProductSplit" name="Evaluate Product &amp; Market">
+      <bpmn:incoming>Flow_To_ProductSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_MarketSize</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ProductDetails</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_MarketSize" name="Specific product market size">
+      <bpmn:documentation>Market Sizing (Bottom-Up):
+1. Calculate Total Addressable Market (TAM).
+2. Identify Serviceable Obtainable Market (SOM).
+3. Benchmark: Market CAGR must be > 15% for next 5 years.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_MarketSize</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_MarketSize</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProductDetails" name="Specific product details">
+      <bpmn:documentation>Product Investigation:
+- Demo the MVP (Minimum Viable Product).
+- Tech Stack Review: Scalability check (e.g., Spaghetti code?).
+- IP Defensibility: Do they have a "Moat" (Patents/Network Effect)?</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ProductDetails</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ProductDetails</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_ProductJoin">
+      <bpmn:incoming>Flow_From_MarketSize</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ProductDetails</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_TeamSplit</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:inclusiveGateway id="Gateway_TeamSplit" name="Evaluate Team Capabilities">
+      <bpmn:incoming>Flow_To_TeamSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ReviewEmployees</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ReviewExpertise</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ReviewLeader</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_ReviewEmployees" name="Review number of employees">
+      <bpmn:documentation>Headcount Analysis:
+- Review Org Chart vs Payroll.
+- Efficiency Metric: Revenue per Employee (compare to sector avg).
+- Burn Rate impact: Does current cash cover 18 months runway?</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReviewEmployees</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_NestedParallelSplit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_NestedParallelSplit" name="Assess Hiring Needs">
+      <bpmn:incoming>Flow_To_NestedParallelSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_ReviewEnthusiasm</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ReviewPlan</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_ReviewEnthusiasm" name="Review enthusiasm">
+      <bpmn:documentation>Culture Audit:
+- Interview key hires (non-founders).
+- Assess "Grit" and mission alignment.
+- Red Flag: High employee turnover or transactional attitude.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReviewEnthusiasm</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Enthusiasm</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReviewPlan" name="Review the business plan">
+      <bpmn:documentation>Model Stress Test:
+- Challenge CAC (Customer Acquisition Cost) and LTV (Lifetime Value) assumptions.
+- "What if" Scenarios: What if growth is 50% slower?
+- Break-even analysis.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReviewPlan</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Plan</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_NestedParallelJoin">
+      <bpmn:incoming>Flow_From_Enthusiasm</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Plan</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Branch1</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_ReviewExpertise" name="Review expertise">
+      <bpmn:documentation>Founder-Market Fit:
+- Does the team have "Secret Knowledge" of the industry?
+- Previous Exit Experience?
+- Review GitHub/Publications for technical authority.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReviewExpertise</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Expertise</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReviewLeader" name="Review ability as a team leader">
+      <bpmn:documentation>Reference Checks:
+- Call 3 former direct reports.
+- Question: "Would you work for them again?"
+- Look for behavioral patterns under stress.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ReviewLeader</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Leader</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_TeamJoin">
+      <bpmn:incoming>Flow_From_Branch1</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Expertise</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Leader</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_FinanceSplit</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:inclusiveGateway id="Gateway_FinanceSplit" name="Audit Financial Health">
+      <bpmn:incoming>Flow_To_FinanceSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_CheckDebt</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_CheckIncome</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_CheckDebt" name="Check current debt">
+      <bpmn:documentation>Liability check:
+- Inspect Balance Sheet for Convertible Notes/SAFEs.
+- Identify "Toxic Debt" (e.g., high-interest loans, personal guarantees).
+- Cap Table impact: Fully Diluted share count.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckDebt</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Debt</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckIncome" name="Check income statements">
+      <bpmn:documentation>Revenue Verification:
+- Cross-reference P&amp;L with Bank Statements.
+- Verify Metrics: MRR, ARR, Churn Rate.
+- Stripe/billing system audit.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CheckIncome</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Income</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_FinanceJoin">
+      <bpmn:incoming>Flow_From_Debt</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Income</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_AnalyzeCompetition</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_AnalyzeCompetition" name="Analyze the growth stage of competition">
+      <bpmn:documentation>Competitive Landscape:
+- Map Direct vs Indirect competitors.
+- Market Dynamics: Is it "Winner Take All"?
+- Threat level: High (Series C funded competitors).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_AnalyzeCompetition</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_LegalSplit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_LegalSplit" name="Conduct Legal Checks">
+      <bpmn:incoming>Flow_To_LegalSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Trademarks</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Lawsuits</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_CheckTrademarks" name="Check trademarks">
+      <bpmn:documentation>IP Hygiene:
+- Search USPTO/WIPO databases.
+- Ensure company owns the IP (Employee IP Assignment Agreements signed?).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Trademarks</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Trademarks</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckLawsuits" name="Check past lawsuits">
+      <bpmn:documentation>Legal Due Diligence:
+- Run background checks on Founders (Criminal/Civil).
+- Check Pacer for existing litigation against the entity.
+- Review recent Board Minutes.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Lawsuits</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Lawsuits</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_LegalJoin">
+      <bpmn:incoming>Flow_From_Trademarks</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Lawsuits</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_LearnFailures" />
+    <bpmn:sequenceFlow id="Flow_To_ProductSplit" sourceRef="Task_LearnFailures" targetRef="Gateway_ProductSplit" />
+    <bpmn:sequenceFlow id="Flow_To_MarketSize" sourceRef="Gateway_ProductSplit" targetRef="Task_MarketSize" />
+    <bpmn:sequenceFlow id="Flow_To_ProductDetails" sourceRef="Gateway_ProductSplit" targetRef="Task_ProductDetails" />
+    <bpmn:sequenceFlow id="Flow_From_MarketSize" sourceRef="Task_MarketSize" targetRef="Gateway_ProductJoin" />
+    <bpmn:sequenceFlow id="Flow_From_ProductDetails" sourceRef="Task_ProductDetails" targetRef="Gateway_ProductJoin" />
+    <bpmn:sequenceFlow id="Flow_To_TeamSplit" sourceRef="Gateway_ProductJoin" targetRef="Gateway_TeamSplit" />
+    <bpmn:sequenceFlow id="Flow_To_ReviewEmployees" sourceRef="Gateway_TeamSplit" targetRef="Task_ReviewEmployees" />
+    <bpmn:sequenceFlow id="Flow_To_NestedParallelSplit" sourceRef="Task_ReviewEmployees" targetRef="Gateway_NestedParallelSplit" />
+    <bpmn:sequenceFlow id="Flow_To_ReviewEnthusiasm" sourceRef="Gateway_NestedParallelSplit" targetRef="Task_ReviewEnthusiasm" />
+    <bpmn:sequenceFlow id="Flow_To_ReviewPlan" sourceRef="Gateway_NestedParallelSplit" targetRef="Task_ReviewPlan" />
+    <bpmn:sequenceFlow id="Flow_From_Enthusiasm" sourceRef="Task_ReviewEnthusiasm" targetRef="Gateway_NestedParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_From_Plan" sourceRef="Task_ReviewPlan" targetRef="Gateway_NestedParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_From_Branch1" sourceRef="Gateway_NestedParallelJoin" targetRef="Gateway_TeamJoin" />
+    <bpmn:sequenceFlow id="Flow_To_ReviewExpertise" sourceRef="Gateway_TeamSplit" targetRef="Task_ReviewExpertise" />
+    <bpmn:sequenceFlow id="Flow_From_Expertise" sourceRef="Task_ReviewExpertise" targetRef="Gateway_TeamJoin" />
+    <bpmn:sequenceFlow id="Flow_To_ReviewLeader" sourceRef="Gateway_TeamSplit" targetRef="Task_ReviewLeader" />
+    <bpmn:sequenceFlow id="Flow_From_Leader" sourceRef="Task_ReviewLeader" targetRef="Gateway_TeamJoin" />
+    <bpmn:sequenceFlow id="Flow_To_FinanceSplit" sourceRef="Gateway_TeamJoin" targetRef="Gateway_FinanceSplit" />
+    <bpmn:sequenceFlow id="Flow_To_CheckDebt" sourceRef="Gateway_FinanceSplit" targetRef="Task_CheckDebt" />
+    <bpmn:sequenceFlow id="Flow_To_CheckIncome" sourceRef="Gateway_FinanceSplit" targetRef="Task_CheckIncome" />
+    <bpmn:sequenceFlow id="Flow_From_Debt" sourceRef="Task_CheckDebt" targetRef="Gateway_FinanceJoin" />
+    <bpmn:sequenceFlow id="Flow_From_Income" sourceRef="Task_CheckIncome" targetRef="Gateway_FinanceJoin" />
+    <bpmn:sequenceFlow id="Flow_To_AnalyzeCompetition" sourceRef="Gateway_FinanceJoin" targetRef="Task_AnalyzeCompetition" />
+    <bpmn:sequenceFlow id="Flow_To_LegalSplit" sourceRef="Task_AnalyzeCompetition" targetRef="Gateway_LegalSplit" />
+    <bpmn:sequenceFlow id="Flow_To_Trademarks" sourceRef="Gateway_LegalSplit" targetRef="Task_CheckTrademarks" />
+    <bpmn:sequenceFlow id="Flow_To_Lawsuits" sourceRef="Gateway_LegalSplit" targetRef="Task_CheckLawsuits" />
+    <bpmn:sequenceFlow id="Flow_From_Trademarks" sourceRef="Task_CheckTrademarks" targetRef="Gateway_LegalJoin" />
+    <bpmn:sequenceFlow id="Flow_From_Lawsuits" sourceRef="Task_CheckLawsuits" targetRef="Gateway_LegalJoin" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_LegalJoin" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_startup_due_diligence_for_a_venture_capitalist_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_startup_due_diligence_for_a_venture_capitalist_1" bpmnElement="startup_due_diligence_for_a_venture_capitalist_1">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LearnFailures_di" bpmnElement="Task_LearnFailures">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ProductSplit_di" bpmnElement="Gateway_ProductSplit">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MarketSize_di" bpmnElement="Task_MarketSize">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ProductJoin_di" bpmnElement="Gateway_ProductJoin">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TeamSplit_di" bpmnElement="Gateway_TeamSplit">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewEmployees_di" bpmnElement="Task_ReviewEmployees">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_NestedParallelSplit_di" bpmnElement="Gateway_NestedParallelSplit">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewEnthusiasm_di" bpmnElement="Task_ReviewEnthusiasm">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_NestedParallelJoin_di" bpmnElement="Gateway_NestedParallelJoin">
+        <dc:Bounds x="1400" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TeamJoin_di" bpmnElement="Gateway_TeamJoin">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FinanceSplit_di" bpmnElement="Gateway_FinanceSplit">
+        <dc:Bounds x="1700" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckDebt_di" bpmnElement="Task_CheckDebt">
+        <dc:Bounds x="1825" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FinanceJoin_di" bpmnElement="Gateway_FinanceJoin">
+        <dc:Bounds x="2000" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnalyzeCompetition_di" bpmnElement="Task_AnalyzeCompetition">
+        <dc:Bounds x="2125" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LegalSplit_di" bpmnElement="Gateway_LegalSplit">
+        <dc:Bounds x="2300" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckTrademarks_di" bpmnElement="Task_CheckTrademarks">
+        <dc:Bounds x="2425" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LegalJoin_di" bpmnElement="Gateway_LegalJoin">
+        <dc:Bounds x="2600" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="2757" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProductDetails_di" bpmnElement="Task_ProductDetails">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewExpertise_di" bpmnElement="Task_ReviewExpertise">
+        <dc:Bounds x="925" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewPlan_di" bpmnElement="Task_ReviewPlan">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckIncome_di" bpmnElement="Task_CheckIncome">
+        <dc:Bounds x="1825" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckLawsuits_di" bpmnElement="Task_CheckLawsuits">
+        <dc:Bounds x="2425" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewLeader_di" bpmnElement="Task_ReviewLeader">
+        <dc:Bounds x="925" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ProductSplit_di" bpmnElement="Flow_To_ProductSplit">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_MarketSize_di" bpmnElement="Flow_To_MarketSize">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ProductDetails_di" bpmnElement="Flow_To_ProductDetails">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_MarketSize_di" bpmnElement="Flow_From_MarketSize">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_TeamSplit_di" bpmnElement="Flow_To_TeamSplit">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReviewEmployees_di" bpmnElement="Flow_To_ReviewEmployees">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReviewExpertise_di" bpmnElement="Flow_To_ReviewExpertise">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="925" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReviewLeader_di" bpmnElement="Flow_To_ReviewLeader">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="350" />
+        <di:waypoint x="925" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_NestedParallelSplit_di" bpmnElement="Flow_To_NestedParallelSplit">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReviewEnthusiasm_di" bpmnElement="Flow_To_ReviewEnthusiasm">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ReviewPlan_di" bpmnElement="Flow_To_ReviewPlan">
+        <di:waypoint x="1125" y="95" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Enthusiasm_di" bpmnElement="Flow_From_Enthusiasm">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1400" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Branch1_di" bpmnElement="Flow_From_Branch1">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_FinanceSplit_di" bpmnElement="Flow_To_FinanceSplit">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1700" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckDebt_di" bpmnElement="Flow_To_CheckDebt">
+        <di:waypoint x="1750" y="70" />
+        <di:waypoint x="1825" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CheckIncome_di" bpmnElement="Flow_To_CheckIncome">
+        <di:waypoint x="1725" y="95" />
+        <di:waypoint x="1725" y="210" />
+        <di:waypoint x="1825" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Debt_di" bpmnElement="Flow_From_Debt">
+        <di:waypoint x="1925" y="70" />
+        <di:waypoint x="2000" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_AnalyzeCompetition_di" bpmnElement="Flow_To_AnalyzeCompetition">
+        <di:waypoint x="2050" y="70" />
+        <di:waypoint x="2125" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_LegalSplit_di" bpmnElement="Flow_To_LegalSplit">
+        <di:waypoint x="2225" y="70" />
+        <di:waypoint x="2300" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Trademarks_di" bpmnElement="Flow_To_Trademarks">
+        <di:waypoint x="2350" y="70" />
+        <di:waypoint x="2425" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Lawsuits_di" bpmnElement="Flow_To_Lawsuits">
+        <di:waypoint x="2325" y="95" />
+        <di:waypoint x="2325" y="210" />
+        <di:waypoint x="2425" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Trademarks_di" bpmnElement="Flow_From_Trademarks">
+        <di:waypoint x="2525" y="70" />
+        <di:waypoint x="2600" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="2650" y="70" />
+        <di:waypoint x="2757" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ProductDetails_di" bpmnElement="Flow_From_ProductDetails">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Expertise_di" bpmnElement="Flow_From_Expertise">
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="1050" y="210" />
+        <di:waypoint x="1050" y="140" />
+        <di:waypoint x="1500" y="140" />
+        <di:waypoint x="1500" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Plan_di" bpmnElement="Flow_From_Plan">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1425" y="210" />
+        <di:waypoint x="1425" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Income_di" bpmnElement="Flow_From_Income">
+        <di:waypoint x="1925" y="210" />
+        <di:waypoint x="2025" y="210" />
+        <di:waypoint x="2025" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Lawsuits_di" bpmnElement="Flow_From_Lawsuits">
+        <di:waypoint x="2525" y="210" />
+        <di:waypoint x="2625" y="210" />
+        <di:waypoint x="2625" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Leader_di" bpmnElement="Flow_From_Leader">
+        <di:waypoint x="1025" y="350" />
+        <di:waypoint x="1575" y="350" />
+        <di:waypoint x="1575" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

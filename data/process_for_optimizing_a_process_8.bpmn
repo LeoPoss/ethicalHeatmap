@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Optimization_8" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="process_for_optimizing_a_process_8" isExecutable="true">
+    <bpmn:documentation>Continuous Process Improvement (Kaizen). Goal: Eliminate waste (Muda) and improve process cycle time by at least 10%.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Confirm" name="Confirm the basic information">
+      <bpmn:documentation>Phase 1: Baseline Measurement.
+1. Capture 'Current State' process map.
+2. Record baseline metrics:
+   - Cycle Time (Avg/Max).
+   - Error Rate (%).
+   - Throughput (Units/Hour).</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Identify" name="Identify the process&#39;s components">
+      <bpmn:documentation>SIPOC Analysis:
+- Suppliers: Who provides inputs?
+- Inputs: Materials/Data required.
+- Process: High-level steps.
+- Outputs: Deliverables.
+- Customers: Internal/External recipients.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Simplify" name="Look to see if the process can be simplified">
+      <bpmn:documentation>Optimization Techniques (ECRS):
+1. Eliminate: Remove non-value-added steps (Waste).
+2. Combine: Merge serial tasks into parallel or single-owner steps.
+3. Rearrange: Optimize sequence to reduce handoffs.
+4. Simplify: Automate or templates.</bpmn:documentation>
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Write" name="Write the potential process improvements">
+      <bpmn:documentation>Future State Design:
+- Draft the 'To-Be' Process Flow.
+- Quantify expected gains (e.g., "Reduce cycle time by 20%").
+- Identify risks and mitigation strategies.</bpmn:documentation>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Approve" name="Get approval for processing improvements">
+      <bpmn:documentation>Stakeholder Review:
+- Present Cost-Benefit Analysis (CBA).
+- Secure budget for implementation (if needed).
+- Obtain sign-off from Process Owner.</bpmn:documentation>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Use" name="Use the updated process">
+      <bpmn:documentation>Pilot Phase:
+- Run 'To-Be' process with a small control group for 2 weeks.
+- Collect feedback on friction points.
+- Refine SOPs before full rollout.</bpmn:documentation>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split1" name="Execute Rollout">
+      <bpmn:incoming>Flow_To_Split1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Implement</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Communicate</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Implement" name="Implement the process changes">
+      <bpmn:documentation>Go-Live Execution:
+1. Distribute updated Standard Operating Procedures (SOPs).
+2. Conduct training sessions for all operators.
+3. Decommission old templates/tools.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Implement</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Implement</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Communicate" name="Communicate the process changes">
+      <bpmn:documentation>Change Management:
+- Send "Change Log" email to broader organization.
+- Update internal Knowledge Base / Wiki.
+- Highlight "Wins" to boost morale.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Communicate</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split2" name="Setup Control Mechanisms">
+      <bpmn:incoming>Flow_To_Split2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Schedule</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Monitor</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Schedule" name="Schedule the next process review and optimization">
+      <bpmn:documentation>Continuous Improvement Cycle:
+- Set calendar reminder for 90 days post-implementation.
+- Goal: Ensure changes stuck and no regression occurred.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Schedule</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Schedule</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Monitor" name="Determine how the process will be monitored">
+      <bpmn:documentation>Control Plan:
+- Dashboard: Track Cycle Time and Error Rate weekly.
+- Threshold: If Error Rate > 2%, trigger immediate root cause investigation.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Monitor</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Monitor</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join2" name="Controls Established">
+      <bpmn:incoming>Flow_From_Schedule</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Monitor</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Join2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Gateway_Join1" name="Optimization Complete">
+      <bpmn:incoming>Flow_From_Implement</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Join2</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Confirm" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Confirm" targetRef="Task_Identify" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Identify" targetRef="Task_Simplify" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Simplify" targetRef="Task_Write" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Write" targetRef="Task_Approve" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Approve" targetRef="Task_Use" />
+    <bpmn:sequenceFlow id="Flow_To_Split1" sourceRef="Task_Use" targetRef="Gateway_Split1" />
+    <bpmn:sequenceFlow id="Flow_To_Implement" sourceRef="Gateway_Split1" targetRef="Task_Implement" />
+    <bpmn:sequenceFlow id="Flow_To_Communicate" sourceRef="Gateway_Split1" targetRef="Task_Communicate" />
+    <bpmn:sequenceFlow id="Flow_To_Split2" sourceRef="Task_Communicate" targetRef="Gateway_Split2" />
+    <bpmn:sequenceFlow id="Flow_To_Schedule" sourceRef="Gateway_Split2" targetRef="Task_Schedule" />
+    <bpmn:sequenceFlow id="Flow_To_Monitor" sourceRef="Gateway_Split2" targetRef="Task_Monitor" />
+    <bpmn:sequenceFlow id="Flow_From_Schedule" sourceRef="Task_Schedule" targetRef="Gateway_Join2" />
+    <bpmn:sequenceFlow id="Flow_From_Monitor" sourceRef="Task_Monitor" targetRef="Gateway_Join2" />
+    <bpmn:sequenceFlow id="Flow_From_Join2" sourceRef="Gateway_Join2" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_From_Implement" sourceRef="Task_Implement" targetRef="Gateway_Join1" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Gateway_Join1" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_process_for_optimizing_a_process_8">
+    <bpmndi:BPMNPlane id="BPMNPlane_process_for_optimizing_a_process_8" bpmnElement="process_for_optimizing_a_process_8">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirm_di" bpmnElement="Task_Confirm">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Identify_di" bpmnElement="Task_Identify">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Simplify_di" bpmnElement="Task_Simplify">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Write_di" bpmnElement="Task_Write">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Approve_di" bpmnElement="Task_Approve">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Use_di" bpmnElement="Task_Use">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split1_di" bpmnElement="Gateway_Split1">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Implement_di" bpmnElement="Task_Implement">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join1_di" bpmnElement="Gateway_Join1">
+        <dc:Bounds x="1850" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="2007" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Communicate_di" bpmnElement="Task_Communicate">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split2_di" bpmnElement="Gateway_Split2">
+        <dc:Bounds x="1400" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Schedule_di" bpmnElement="Task_Schedule">
+        <dc:Bounds x="1525" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join2_di" bpmnElement="Gateway_Join2">
+        <dc:Bounds x="1700" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Monitor_di" bpmnElement="Task_Monitor">
+        <dc:Bounds x="1525" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split1_di" bpmnElement="Flow_To_Split1">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Implement_di" bpmnElement="Flow_To_Implement">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Communicate_di" bpmnElement="Flow_To_Communicate">
+        <di:waypoint x="1125" y="95" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Implement_di" bpmnElement="Flow_From_Implement">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1850" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1900" y="70" />
+        <di:waypoint x="2007" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split2_di" bpmnElement="Flow_To_Split2">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1400" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Schedule_di" bpmnElement="Flow_To_Schedule">
+        <di:waypoint x="1450" y="210" />
+        <di:waypoint x="1525" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Monitor_di" bpmnElement="Flow_To_Monitor">
+        <di:waypoint x="1425" y="235" />
+        <di:waypoint x="1425" y="350" />
+        <di:waypoint x="1525" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Schedule_di" bpmnElement="Flow_From_Schedule">
+        <di:waypoint x="1625" y="210" />
+        <di:waypoint x="1700" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Join2_di" bpmnElement="Flow_From_Join2">
+        <di:waypoint x="1750" y="210" />
+        <di:waypoint x="1875" y="210" />
+        <di:waypoint x="1875" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Monitor_di" bpmnElement="Flow_From_Monitor">
+        <di:waypoint x="1625" y="350" />
+        <di:waypoint x="1725" y="350" />
+        <di:waypoint x="1725" y="235" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

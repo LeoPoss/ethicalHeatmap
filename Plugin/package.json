@@ -1,0 +1,46 @@
+{
+  "name": "camunda-risk-heatmap-plugin",
+  "version": "1.0.0",
+  "description": "A Camunda Modeler plugin that visualizes ethical risks and values as heatmaps on BPMN diagrams",
+  "main": "index.js",
+  "author": "",
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "menu.js",
+    "client.js",
+    "plugin.css"
+  ],
+  "camunda-modeler": {
+    "menu": "./menu.js"
+  },
+  "dependencies": {
+    "@phosphor-icons/web": "^2.1.2",
+    "bpmn-js": "^18.10.1",
+    "diagram-js": "^15.5.0",
+    "min-dom": "^5.1.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "babel-loader": "^10.0.0",
+    "camunda-modeler-plugin-helpers": "^6.0.0",
+    "css-loader": "^7.1.2",
+    "fs-extra": "^11.3.3",
+    "rimraf": "^6.1.2",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.104.1",
+    "webpack-cli": "^6.0.1"
+  },
+  "scripts": {
+    "dev": "npm run build -- --watch",
+    "build": "webpack --config webpack.config.plugin.js --mode production",
+    "build:dev": "webpack --config webpack.config.plugin.js --mode development",
+    "deploy": "node scripts/deploy.js",
+    "clean": "rimraf build",
+    "all": "npm run clean && npm run build && npm run deploy"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

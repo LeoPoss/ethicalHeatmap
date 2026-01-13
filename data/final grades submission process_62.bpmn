@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_FinalGrades_62" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="final_grades_submission_process_62" isExecutable="true">
+    <bpmn:documentation>Academic Operations: End-of-Term Grade Submission. 
+Objective: Ensure 100% accuracy of student transcripts before "Lock-Down" date. 
+Owner: Course Instructor / Department Head.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Grading Window Opens">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_EnsureMarks" name="Audit Empty Cells (Nulls)">
+      <bpmn:documentation>Compliance Check: No cell can be left empty.
+1. Convert missing assignments to '0'.
+2. Enter 'EX' (Excused) only for Dean-approved absences.
+3. Enter 'IP' for In-Progress thesis work.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split" name="Prepare Grading Data">
+      <bpmn:incoming>Flow_To_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Import</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_ApplySpecial</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_ImportGradebook" name="Import LMS CSV">
+      <bpmn:documentation>Source: Canvas/Blackboard.
+Action: Export 'Final Grade' column as CSV.
+Check: Ensure Student IDs match the Registrar format (e.g., 9-digit ID).</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Import</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Import</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ApplySpecial" name="Process 'I' and 'W' Grades">
+      <bpmn:documentation>Manual Override Required:
+1. 'W' (Withdrawal): Verify against Registrar drop list.
+2. 'I' (Incomplete): Requires signed contract on file with Dept Chair.
+3. 'XF' (Academic Dishonesty): Must have Student Conduct Board citation.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_ApplySpecial</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_ApplySpecial</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join" name="Consolidate Grades">
+      <bpmn:incoming>Flow_From_Import</bpmn:incoming>
+      <bpmn:incoming>Flow_From_ApplySpecial</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Review</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_ReviewSummary" name="Review Grade Distribution">
+      <bpmn:documentation>Sanity Check:
+- Review the Bell Curve.
+- If Failure Rate (D/F) &gt; 25%, attach justification memo.
+- If Class Average &gt; 95%, verify weighting configuration.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Review</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Export</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ExportGrades" name="Generate Final Report">
+      <bpmn:documentation>Create final immutable PDF for Department records and machine-readable file for SIS upload.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Export</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_SubmitSSO</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SubmitSSO" name="Commit to Banner/SIS">
+      <bpmn:documentation>Warning: This action is irreversible without a "Change of Grade" form.
+Action: Upload to Student Information System via SSO.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SubmitSSO</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="Transcripts Updated">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_EnsureMarks" />
+    <bpmn:sequenceFlow id="Flow_To_Split" sourceRef="Task_EnsureMarks" targetRef="Gateway_Split" />
+    <bpmn:sequenceFlow id="Flow_To_Import" sourceRef="Gateway_Split" targetRef="Task_ImportGradebook" />
+    <bpmn:sequenceFlow id="Flow_To_ApplySpecial" sourceRef="Gateway_Split" targetRef="Task_ApplySpecial" />
+    <bpmn:sequenceFlow id="Flow_From_Import" sourceRef="Task_ImportGradebook" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_From_ApplySpecial" sourceRef="Task_ApplySpecial" targetRef="Gateway_Join" />
+    <bpmn:sequenceFlow id="Flow_To_Review" sourceRef="Gateway_Join" targetRef="Task_ReviewSummary" />
+    <bpmn:sequenceFlow id="Flow_To_Export" sourceRef="Task_ReviewSummary" targetRef="Task_ExportGrades" />
+    <bpmn:sequenceFlow id="Flow_To_SubmitSSO" sourceRef="Task_ExportGrades" targetRef="Task_SubmitSSO" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Task_SubmitSSO" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_final_grades_submission_process_62">
+    <bpmndi:BPMNPlane id="BPMNPlane_final_grades_submission_process_62" bpmnElement="final_grades_submission_process_62">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="35" y="95" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnsureMarks_di" bpmnElement="Task_EnsureMarks">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_di" bpmnElement="Gateway_Split">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="350" y="23" width="51" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ImportGradebook_di" bpmnElement="Task_ImportGradebook">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="646" y="23" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewSummary_di" bpmnElement="Task_ReviewSummary">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExportGrades_di" bpmnElement="Task_ExportGrades">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitSSO_di" bpmnElement="Task_SubmitSSO">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1257" y="52" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1248" y="95" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ApplySpecial_di" bpmnElement="Task_ApplySpecial">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split_di" bpmnElement="Flow_To_Split">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Import_di" bpmnElement="Flow_To_Import">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_ApplySpecial_di" bpmnElement="Flow_To_ApplySpecial">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Import_di" bpmnElement="Flow_From_Import">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Review_di" bpmnElement="Flow_To_Review">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Export_di" bpmnElement="Flow_To_Export">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SubmitSSO_di" bpmnElement="Flow_To_SubmitSSO">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1257" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_ApplySpecial_di" bpmnElement="Flow_From_ApplySpecial">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

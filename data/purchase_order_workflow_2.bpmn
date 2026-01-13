@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_PurchaseOrder_2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0">
+  <bpmn:process id="purchase_order_workflow_2" isExecutable="true">
+    <bpmn:documentation>Purchase Order (PO) Approval Workflow. Goal: Ensure all external spend is authorized and budget-aligned before commitment.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RecordDetails" name="Record the basic details">
+      <bpmn:documentation>Data Entry Protocol:
+1. Vendor: Search approved vendor master list (SAP T-Code XK03).
+2. SKU: Use standard format XXX-YYYY-ZZZ.
+3. Quantity/Price: Attach formal quote PDF.
+4. GL Code: Verify against cost center budget (e.g., 6000-Marketing).</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Split</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_ApprovalSplit" name="Route for Approvals">
+      <bpmn:incoming>Flow_To_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Manager</bpmn:outgoing>
+      <bpmn:outgoing>Flow_To_Finance</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_ManagerApproval" name="Get approval from manager">
+      <bpmn:documentation>Budgetary Control:
+- Check: Is the purchase within the monthly discretionary limit ($5k)?
+- Check: Is there remaining budget for this quarter?
+- Action: Approve/Reject within 24 hours.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Manager</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Manager</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_FinanceApproval" name="Get approval from finance team">
+      <bpmn:documentation>Compliance Validation:
+- Verify Vendor Tax ID (W-9 / W-8BEN).
+- Confirm GL Code accuracy.
+- Check against "Sanctioned Entity" list.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Finance</bpmn:incoming>
+      <bpmn:outgoing>Flow_From_Finance</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="Gateway_ApprovalJoin">
+      <bpmn:incoming>Flow_From_Manager</bpmn:incoming>
+      <bpmn:incoming>Flow_From_Finance</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_CreatePO</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="Task_CreatePO" name="Create the purchase order">
+      <bpmn:documentation>System Action:
+1. Auto-generate PO number (Sequence PO-2024-XXXX).
+2. Lock budget amount in ERP.
+3. Change requisition status to 'Ordered'.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_CreatePO</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Supplier</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SupplierApproval" name="Get approval from supplier">
+      <bpmn:documentation>Vendor Acknowledgement:
+- Send PO via EDI or Email.
+- Requirement: Supplier must confirm receipt and Estimated Delivery Date (EDD).
+- If price variance > 5%, restart approval workflow.</bpmn:documentation>
+      <bpmn:incoming>Flow_To_Supplier</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_SendDetails</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SendDetails" name="Send details to the department">
+      <bpmn:documentation>Notification:
+- Alert Requester via Slack/Email.
+- Message: "PO #12345 issued to Vendor X. Expected Delivery: [Date]."
+- Instruction: "Notify Receiving Dock if shipment > 1 pallet."</bpmn:documentation>
+      <bpmn:incoming>Flow_To_SendDetails</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="End">
+      <bpmn:incoming>Flow_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_RecordDetails" />
+    <bpmn:sequenceFlow id="Flow_To_Split" sourceRef="Task_RecordDetails" targetRef="Gateway_ApprovalSplit" />
+    <bpmn:sequenceFlow id="Flow_To_Manager" sourceRef="Gateway_ApprovalSplit" targetRef="Task_ManagerApproval" />
+    <bpmn:sequenceFlow id="Flow_To_Finance" sourceRef="Gateway_ApprovalSplit" targetRef="Task_FinanceApproval" />
+    <bpmn:sequenceFlow id="Flow_From_Manager" sourceRef="Task_ManagerApproval" targetRef="Gateway_ApprovalJoin" />
+    <bpmn:sequenceFlow id="Flow_From_Finance" sourceRef="Task_FinanceApproval" targetRef="Gateway_ApprovalJoin" />
+    <bpmn:sequenceFlow id="Flow_To_CreatePO" sourceRef="Gateway_ApprovalJoin" targetRef="Task_CreatePO" />
+    <bpmn:sequenceFlow id="Flow_To_Supplier" sourceRef="Task_CreatePO" targetRef="Task_SupplierApproval" />
+    <bpmn:sequenceFlow id="Flow_To_SendDetails" sourceRef="Task_SupplierApproval" targetRef="Task_SendDetails" />
+    <bpmn:sequenceFlow id="Flow_To_End" sourceRef="Task_SendDetails" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_purchase_order_workflow_2">
+    <bpmndi:BPMNPlane id="BPMNPlane_purchase_order_workflow_2" bpmnElement="purchase_order_workflow_2">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordDetails_di" bpmnElement="Task_RecordDetails">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ApprovalSplit_di" bpmnElement="Gateway_ApprovalSplit">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ManagerApproval_di" bpmnElement="Task_ManagerApproval">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ApprovalJoin_di" bpmnElement="Gateway_ApprovalJoin">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreatePO_di" bpmnElement="Task_CreatePO">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SupplierApproval_di" bpmnElement="Task_SupplierApproval">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendDetails_di" bpmnElement="Task_SendDetails">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1257" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FinanceApproval_di" bpmnElement="Task_FinanceApproval">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Split_di" bpmnElement="Flow_To_Split">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Manager_di" bpmnElement="Flow_To_Manager">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Finance_di" bpmnElement="Flow_To_Finance">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Manager_di" bpmnElement="Flow_From_Manager">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_CreatePO_di" bpmnElement="Flow_To_CreatePO">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_Supplier_di" bpmnElement="Flow_To_Supplier">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_SendDetails_di" bpmnElement="Flow_To_SendDetails">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_To_End_di" bpmnElement="Flow_To_End">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1257" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_From_Finance_di" bpmnElement="Flow_From_Finance">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
